@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import { gregorianToJalali, jalaliToIso } from './jalali';
+import { calculateLeaveBalance, calculateWorkCycle, isWorkdayIso } from './workHours';
+import { buildTemplate } from './template';
+import { materialize, proposeForAdd, proposeForExit, proposeForRemove } from './planner';
+import { dosesForDate } from './supplements';
+import { parseDietImport } from './dietImport';
+import { parseProfileImport } from './profileImport';
+import { INITIAL_STATE } from '../data/initialData';
+
+describe('Template & rounded times', () => {
+  it('uses rounded 5-minute times on workdays', () => {
+    const { blocks } = buildTemplate('2026-12-20', INITIAL_STATE);
+    for (const b of blocks) {
+      expect(b.start % 5).toBe(0);
+    }
+  });
+
+  it('uses relaxed open ranges for wake/sleep on Thursday and Friday', () => {
+    const thu = buildTemplate('2026-12-24', INITIAL_STATE); // Thursday
+    expect(thu.dayType).toBe('thursday');
+    expect(thu.blocks.find((b) => b.role === 'wake')?.timeLabel).toContain('تا');
+    expect(thu.blocks.find((b) => b.role === 'sleep')?.timeLabel).toContain('تا');
+  });
+});
+
+describe('Planner rules (football & changes)', () => {
+  it('never allows shower or game to overlap football; only watchable tasks (meals) may overlap', () => {
+    const { blocks } = buildTemplate('2026-12-20', INITIAL_STATE);
+    const start = 20 * 60 + 15; // 20:15
+    const end = 22 * 60 + 15; // 22:15
+    const proposals = proposeForAdd(blocks, {
+      title: 'بارسلونا - رئال',
+      start,
+      end,
+      itemType: 'football',
+      compatibleWithMeals: true,
+    });
+    expect(proposals.length).toBeGreaterThanOrEqual(2);
+    for (const p of proposals) {
+      const after = materialize(blocks, [
+        {
+          id: 'c1',
+          kind: 'add',
+          title: 'بارسلونا - رئال',
+          itemType: 'football',
+          start,
+          end,
+          compatibleWithMeals: true,
+          adjustments: p.adjustments,
+          optionTitle: p.title,
+        },
+      ]);
+      // Football block itself is untouched
+      const fb = after.find((b) => b.role === 'change');
+      expect(fb?.start).toBe(start);
+      expect(fb?.duration).toBe(120);
+
+      // Shower & free (game) must NOT overlap [start, end)
+      for (const b of after) {
+        if (b.role === 'shower' || b.role === 'free' || b.role === 'exercise') {
+          const overlaps = b.start < end && b.start + b.duration > start;
+          expect(overlaps).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('proposes options for removing a block', () => {
+    const { blocks } = buildTemplate('2026-12-20', INITIAL_STATE);
+    const proposals = proposeForRemove(blocks, 'exercise');
+    expect(proposals.length).toBeGreaterThanOrEqual(1);
+    expect(proposals[0].warning).toBeTruthy(); // exercise is fixedCore
+  });
+
+  it('proposes evening adjustments when exiting work later than suggested', () => {
+    const proposals = proposeForExit('2026-12-20', INITIAL_STATE, {}, '19:30', '18:15', []);
+    expect(proposals.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('Work hours & 20h/month rolling leave balance', () => {
+  it('counts 8h full-day leave toward monthly work hours and accrues 20h/month', () => {
+    const day = '2026-12-26'; // Dey 5, Saturday workday
+    expect(isWorkdayIso(day, INITIAL_STATE.holidays)).toBe(true);
+
+    const stateWithLeave = {
+      ...INITIAL_STATE,
+      workLogs: {
+        [day]: { date: day, leaveHours: 8, leavePosition: 'full' as const },
+      },
+    };
+    const cycle = calculateWorkCycle(day, stateWithLeave, day);
+    expect(cycle.leaveHours).toBe(8);
+    expect(cycle.creditedHours).toBeGreaterThanOrEqual(8);
+
+    const bal = calculateLeaveBalance(stateWithLeave, day);
+    expect(bal.accrued).toBe(20);
+    expect(bal.used).toBe(8);
+    expect(bal.balance).toBe(12);
+  });
+
+  it('rolls over unused leave hours into the next work cycle', () => {
+    const nextCycleDay = jalaliToIso(1405, 11, 5); // Bahman
+    const bal = calculateLeaveBalance(INITIAL_STATE, nextCycleDay);
+    expect(bal.cycles).toBe(2);
+    expect(bal.accrued).toBe(40);
+  });
+});
+
+describe('Supplements frequency engine', () => {
+  it('schedules every_other_day and twice_daily accurately', () => {
+    const omega = INITIAL_STATE.supplements.find((s) => s.id === 'sup-omega')!;
+    expect(dosesForDate(omega, '2026-12-19')).toEqual(['lunch']);
+    expect(dosesForDate(omega, '2026-12-20')).toEqual([]);
+    expect(dosesForDate(omega, '2026-12-21')).toEqual(['lunch']);
+
+    const gt = INITIAL_STATE.supplements.find((s) => s.id === 'sup-gt')!;
+    expect(dosesForDate(gt, '2026-12-20')).toEqual(['breakfast', 'dinner']);
+  });
+});
+
+describe('Diet plan import & monthly shopping generation', () => {
+  it('parses AI JSON output into plan, supplements, and monthly shopping list', () => {
+    const sample = JSON.stringify({
+      title: 'رژیم ماه سوم',
+      dietitian: 'پرناز نجفیان',
+      meals: {
+        breakfast: [{ title: 'تست تخم‌مرغ', details: '۲ عدد', ingredients: ['تخم‌مرغ', 'نان'] }],
+        lunch: [{ title: 'مرغ گریل', details: '۱۰۰ گرم', ingredients: ['سینه مرغ'] }],
+        dinner: [{ title: 'سوپ سبزیجات', details: '۱ کاسه', ingredients: ['هویج'] }],
+        snack: [{ title: 'سیب', details: '۱ عدد', ingredients: ['سیب'] }],
+        lateNight: [{ title: 'شیر', details: 'نصف لیوان', ingredients: ['شیر کم‌چرب'] }],
+      },
+      supplements: [
+        { name: 'امگا ۳', frequency: 'every_other_day', slot: 'lunch', monthlyCount: 15 },
+      ],
+      monthlyShopping: [
+        { item: 'سینه مرغ', amount: '۲ کیلو', category: 'پروتئین' },
+      ],
+    });
+    const res = parseDietImport(sample, '2026-12-20');
+    expect(res.plan.title).toBe('رژیم ماه سوم');
+    expect(res.supplements[0].frequency).toBe('every_other_day');
+    expect(res.foodShopping).toHaveLength(1);
+    expect(res.supplementShopping[0]).toContain('امگا ۳');
+    expect(gregorianToJalali(2026, 12, 20)).toEqual({ jy: 1405, jm: 9, jd: 29 });
+  });
+
+  it('parses AI profile personalization JSON with modules, theme, habits, and templates', () => {
+    const profileJson = JSON.stringify({
+      profileName: 'سارا',
+      tagline: 'درس و آرامش',
+      colorTheme: 'violet',
+      enabledModules: { work: false, football: false, diet: true },
+      quickHabits: [{ id: 'med', label: 'مدیتیشن', emoji: '🧘' }],
+      activityTypes: [{ label: 'کلاس زبان', emoji: '🗣️', defaultDuration: 90, mealsCompatible: false }],
+      workdayBlocks: [{ title: 'مطالعه صبح', time: '09:00', duration: 120, category: 'work', checkable: true }],
+    });
+    const parsed = parseProfileImport(profileJson);
+    expect(parsed.profileName).toBe('سارا');
+    expect(parsed.colorTheme).toBe('violet');
+    expect(parsed.enabledModules.work).toBe(false);
+    expect(parsed.enabledModules.football).toBe(false);
+    expect(parsed.customTemplates?.workday).toHaveLength(1);
+  });
+});

@@ -1,0 +1,180 @@
+import type { AppState, Holiday, WorkLog } from '../types';
+import { addDaysIso, getPersianWeekdayIndex, getTodayIso, isoToJalali, jalaliToIso, JALALI_MONTHS, toPersianDigits } from './jalali';
+import { ceil5, fmt, toMin } from './time';
+
+export interface CycleRange {
+  cycleYear: number;
+  cycleMonth: number;
+  startIso: string;
+  endIso: string;
+  label: string;
+}
+
+/** Work month = 26th of previous Jalali month .. 25th of this Jalali month. */
+export function getWorkCycleRange(iso: string): CycleRange {
+  const { jy, jm, jd } = isoToJalali(iso);
+  let cycleYear = jy;
+  let cycleMonth = jm;
+  if (jd >= 26) {
+    if (jm === 12) {
+      cycleYear = jy + 1;
+      cycleMonth = 1;
+    } else cycleMonth = jm + 1;
+  }
+  const prevYear = cycleMonth === 1 ? cycleYear - 1 : cycleYear;
+  const prevMonth = cycleMonth === 1 ? 12 : cycleMonth - 1;
+  return {
+    cycleYear,
+    cycleMonth,
+    startIso: jalaliToIso(prevYear, prevMonth, 26),
+    endIso: jalaliToIso(cycleYear, cycleMonth, 25),
+    label: `${JALALI_MONTHS[cycleMonth - 1]} ${toPersianDigits(cycleYear)}`,
+  };
+}
+
+export function isWeekdayIso(iso: string): boolean {
+  return getPersianWeekdayIndex(iso) <= 4; // Sat..Wed
+}
+
+export function isWorkdayIso(iso: string, holidays: Holiday[]): boolean {
+  return isWeekdayIso(iso) && !holidays.some((h) => h.date === iso);
+}
+
+export function loggedHours(log?: WorkLog): number | undefined {
+  if (!log?.checkIn || !log?.checkOut) return undefined;
+  const diff = (toMin(log.checkOut) - toMin(log.checkIn)) / 60;
+  return diff > 0 ? diff : undefined;
+}
+
+export interface WorkCycleSummary {
+  range: CycleRange;
+  totalWeekdays: number;
+  holidayCount: number;
+  attendanceDays: number;
+  requiredHours: number; // target - holidays*8
+  workedHours: number; // logged attendance
+  assumedHours: number; // past days without a log
+  assumedDays: number;
+  leaveHours: number; // counted as work
+  creditedHours: number; // worked + assumed + leave
+  remainingHours: number;
+  remainingDays: number;
+  avgPerDay: number; // for a full remaining day
+  dayWorked: (iso: string) => number | undefined;
+  suggestedExit: (iso: string) => string;
+}
+
+export function calculateWorkCycle(
+  referenceIso: string,
+  state: Pick<AppState, 'holidays' | 'workLogs' | 'settings'>,
+  todayIso: string = getTodayIso()
+): WorkCycleSummary {
+  const range = getWorkCycleRange(referenceIso);
+  const { holidays, workLogs, settings } = state;
+  const target = settings.monthlyTargetHours;
+
+  let totalWeekdays = 0;
+  let holidayCount = 0;
+  let worked = 0;
+  let leave = 0;
+  let pastUnlogged = 0;
+  let remainingWeight = 0;
+  let remainingDays = 0;
+  let fullLeaveDays = 0;
+
+  for (let d = range.startIso; d <= range.endIso; d = addDaysIso(d, 1)) {
+    if (!isWeekdayIso(d)) continue;
+    totalWeekdays++;
+    if (holidays.some((h) => h.date === d)) {
+      holidayCount++;
+      continue;
+    }
+    const log = workLogs[d];
+    const lv = Math.min(8, log?.leaveHours ?? 0);
+    leave += lv;
+    if (lv >= 8) {
+      fullLeaveDays++;
+      continue;
+    }
+    const w = loggedHours(log);
+    if (w !== undefined) {
+      worked += w;
+      continue;
+    }
+    if (d >= todayIso) {
+      remainingWeight += (8 - lv) / 8;
+      remainingDays++;
+    } else {
+      pastUnlogged += (8 - lv) / 8;
+    }
+  }
+
+  const attendanceDays = Math.max(1, totalWeekdays - holidayCount - fullLeaveDays);
+  const requiredHours = Math.max(0, target - holidayCount * 8);
+  const baselinePerDay = Math.max(0, requiredHours - leave) / attendanceDays;
+  const assumedHours = pastUnlogged * baselinePerDay;
+  const credited = worked + assumedHours + leave;
+  const remainingHours = Math.max(0, requiredHours - credited);
+  const avgPerDay = remainingWeight > 0 ? remainingHours / remainingWeight : baselinePerDay;
+
+  const dayWorked = (iso: string) => loggedHours(workLogs[iso]);
+
+  const suggestedExit = (iso: string) => {
+    const log = workLogs[iso];
+    const lv = Math.min(8, log?.leaveHours ?? 0);
+    const startShift = log?.leavePosition === 'start' ? lv * 60 : 0;
+    const checkIn = log?.checkIn ? toMin(log.checkIn) : toMin(settings.defaultCheckIn) + startShift;
+    const weight = (8 - lv) / 8;
+    return fmt(ceil5(checkIn + avgPerDay * weight * 60));
+  };
+
+  return {
+    range,
+    totalWeekdays,
+    holidayCount,
+    attendanceDays,
+    requiredHours,
+    workedHours: worked,
+    assumedHours,
+    assumedDays: Math.round(pastUnlogged),
+    leaveHours: leave,
+    creditedHours: credited,
+    remainingHours,
+    remainingDays,
+    avgPerDay,
+    dayWorked,
+    suggestedExit,
+  };
+}
+
+export interface LeaveBalance {
+  accrued: number;
+  used: number;
+  balance: number;
+  cycles: number;
+  usedThisCycle: number;
+}
+
+/** 20h/month accrual (configurable), unused hours roll over. Full-day leave = 8h. */
+export function calculateLeaveBalance(
+  state: Pick<AppState, 'workLogs' | 'settings'>,
+  todayIso: string = getTodayIso()
+): LeaveBalance {
+  const { settings, workLogs } = state;
+  const first = getWorkCycleRange(settings.leaveStartIso);
+  const current = getWorkCycleRange(todayIso);
+  let cycles = 0;
+  for (let c = first; c.startIso <= current.startIso; c = getWorkCycleRange(addDaysIso(c.endIso, 1))) {
+    cycles++;
+    if (cycles > 240) break;
+  }
+  let used = 0;
+  let usedThisCycle = 0;
+  for (const log of Object.values(workLogs)) {
+    if (!log.leaveHours || log.date < first.startIso) continue;
+    used += log.leaveHours;
+    if (log.date >= current.startIso && log.date <= current.endIso) usedThisCycle += log.leaveHours;
+  }
+  const accrued = settings.leaveInitialBalance + settings.leaveMonthlyAllowance * cycles;
+  return { accrued, used, balance: accrued - used, cycles, usedThisCycle };
+}

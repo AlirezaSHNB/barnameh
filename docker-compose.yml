@@ -1,0 +1,34 @@
+services:
+  routine-app:
+    build:
+      context: .
+      target: prod
+    ports:
+      - "8088:80"
+    restart: unless-stopped
+
+  routine-dev:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./src:/app/src
+      - ./index.html:/app/index.html
+      - ./public:/app/public
+    profiles:
+      - dev
+
+  android-builder:
+    build:
+      context: .
+      dockerfile: Dockerfile.android
+    volumes:
+      - ./dist-apk:/output
+      - gradle-cache:/root/.gradle
+    profiles:
+      - android
+
+volumes:
+  gradle-cache:
