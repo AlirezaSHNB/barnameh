@@ -68,9 +68,9 @@ describe('Planner rules (football & changes)', () => {
 
   it('proposes options for removing a block', () => {
     const { blocks } = buildTemplate('2026-12-20', INITIAL_STATE);
-    const proposals = proposeForRemove(blocks, 'exercise');
+    const proposals = proposeForRemove(blocks, 'walk');
     expect(proposals.length).toBeGreaterThanOrEqual(1);
-    expect(proposals[0].warning).toBeTruthy(); // exercise is fixedCore
+    expect(proposals[0].warning).toBeTruthy(); // walk is fixedCore
   });
 
   it('proposes evening adjustments when exiting work later than suggested', () => {
@@ -110,13 +110,29 @@ describe('Work hours & 20h/month rolling leave balance', () => {
 
 describe('Supplements frequency engine', () => {
   it('schedules every_other_day and twice_daily accurately', () => {
-    const omega = INITIAL_STATE.supplements.find((s) => s.id === 'sup-omega')!;
+    const omega = {
+      id: 'sup-omega',
+      name: 'امگا ۳',
+      frequency: 'every_other_day' as const,
+      slot: 'lunch' as const,
+      anchorDate: '2026-12-19',
+      stockCount: 15,
+      lowStockThreshold: 4,
+    };
     expect(dosesForDate(omega, '2026-12-19')).toEqual(['lunch']);
     expect(dosesForDate(omega, '2026-12-20')).toEqual([]);
     expect(dosesForDate(omega, '2026-12-21')).toEqual(['lunch']);
 
-    const gt = INITIAL_STATE.supplements.find((s) => s.id === 'sup-gt')!;
-    expect(dosesForDate(gt, '2026-12-20')).toEqual(['breakfast', 'dinner']);
+    const twice = {
+      id: 'sup-twice',
+      name: 'مکمل دو بار در روز',
+      frequency: 'twice_daily' as const,
+      slot: 'breakfast' as const,
+      anchorDate: '2026-12-19',
+      stockCount: 30,
+      lowStockThreshold: 5,
+    };
+    expect(dosesForDate(twice, '2026-12-20')).toEqual(['breakfast', 'dinner']);
   });
 });
 

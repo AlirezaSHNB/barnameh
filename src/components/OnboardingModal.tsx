@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
-import { Sparkles, Upload } from 'lucide-react';
+import { Copy, FileUp, Sparkles, Upload } from 'lucide-react';
 import type { RoutineStore } from '../store/useRoutineStore';
 import type { ColorTheme, EnabledModules } from '../types';
-import { COLOR_THEMES } from '../engine/profileImport';
-import { getTodayIso } from '../engine/jalali';
+import {
+  AI_PROFILE_PROMPT,
+  COLOR_THEMES,
+  parseProfileImport,
+  type ImportedProfile,
+} from '../engine/profileImport';
+import { getTodayIso, toPersianDigits } from '../engine/jalali';
 
 interface OnboardingModalProps {
   store: RoutineStore;
@@ -20,35 +25,44 @@ const MODULE_LABELS: { key: keyof EnabledModules; label: string }[] = [
 ];
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
+  const [step, setStep] = useState<'profile' | 'ai'>('profile');
+
+  // Step 1: Personal profile
   const [name, setName] = useState('');
-  const [tagline, setTagline] = useState('اول سالم‌تر، بعد مفیدتر');
+  const [tagline, setTagline] = useState('برنامه شخصی و آرامش روزانه');
   const [age, setAge] = useState('');
   const [heightCm, setHeightCm] = useState('');
   const [weightKg, setWeightKg] = useState('');
-  const [theme, setTheme] = useState<ColorTheme>('blaugrana');
+  const [theme, setTheme] = useState<ColorTheme>('ocean');
   const [modules, setModules] = useState<EnabledModules>({
     work: true,
-    football: true,
+    football: false,
     diet: true,
-    supplements: true,
+    supplements: false,
     shopping: true,
     health: true,
     reports: true,
   });
   const [error, setError] = useState('');
 
-  const handleStart = (e: React.FormEvent) => {
+  // Step 2: Immediate AI Personalization
+  const [copied, setCopied] = useState(false);
+  const [aiJson, setAiJson] = useState('');
+  const [aiError, setAiError] = useState('');
+  const [aiPreview, setAiPreview] = useState<ImportedProfile | null>(null);
+
+  const saveStep1AndContinue = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
       setError('لطفاً اسمت را وارد کن.');
       return;
     }
+    setError('');
     const h = parseFloat(heightCm);
     const w = parseFloat(weightKg);
     const a = parseInt(age, 10);
 
     store.updateSettings({
-      onboarded: true,
       profileName: name.trim(),
       tagline: tagline.trim() || 'برنامه شخصی من',
       age: Number.isFinite(a) && a > 5 ? a : undefined,
@@ -66,6 +80,49 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
         note: 'ثبت اولیه',
       });
     }
+    setStep('ai');
+  };
+
+  const finishWithGeneral = () => {
+    store.updateSettings({ onboarded: true });
+  };
+
+  const handleParseAi = () => {
+    setAiError('');
+    try {
+      setAiPreview(parseProfileImport(aiJson));
+    } catch (err) {
+      setAiPreview(null);
+      setAiError(err instanceof Error ? err.message : 'فرمت JSON معتبر نیست.');
+    }
+  };
+
+  const handleAiFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const txt = String(r.result ?? '');
+      setAiJson(txt);
+      try {
+        setAiPreview(parseProfileImport(txt));
+        setAiError('');
+      } catch (err) {
+        setAiPreview(null);
+        setAiError(err instanceof Error ? err.message : 'فایل معتبر نیست.');
+      }
+    };
+    r.readAsText(f);
+  };
+
+  const applyAiAndFinish = () => {
+    if (aiPreview) {
+      store.applyImportedProfile({
+        ...aiPreview,
+        profileName: aiPreview.profileName || name.trim(),
+      });
+    }
+    store.updateSettings({ onboarded: true });
   };
 
   const handleImportBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -77,7 +134,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
         const parsed = JSON.parse(String(reader.result));
         store.importState({
           ...parsed,
-          settings: { ...(parsed.settings ?? {}), onboarded: true },
+          settings: { ...(parsed.settings ?? {}), onboarded: true, tourDone: true },
         });
       } catch {
         setError('فایل بکاپ JSON معتبر نبود.');
@@ -87,153 +144,236 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
-      <form
-        onSubmit={handleStart}
-        className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 my-auto"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-brand-gradient flex items-center justify-center text-white font-extrabold text-lg">
-            ب
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 overflow-y-auto">
+      {step === 'profile' ? (
+        <form
+          onSubmit={saveStep1AndContinue}
+          className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 my-auto"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-brand-gradient flex items-center justify-center text-white font-extrabold text-lg">
+              ب
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-slate-900 dark:text-white">
+                خوش آمدی به «برنامه» (Barnameh)
+              </h1>
+              <p className="text-xs text-slate-400">
+                قدم ۱ از ۲ · اطلاعاتت ۱۰۰٪ روی دستگاه خودت ذخیره می‌شود.
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white">
-              خوش آمدی به «برنامه» (Barnameh)
-            </h1>
-            <p className="text-xs text-slate-400">
-              اطلاعاتت فقط روی دستگاه خودت ذخیره می‌شود و هر زمان قابل ویرایش است.
-            </p>
+
+          {error && (
+            <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 px-3 py-2 text-xs text-rose-700 dark:text-rose-200">
+              {error}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label className="space-y-1">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">اسمت *</span>
+              <input
+                type="text"
+                required
+                placeholder="مثلاً: سارا، امیر، ..."
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">شعار یا هدف کوتاه</span>
+              <input
+                type="text"
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                className="w-full rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5"
+              />
+            </label>
           </div>
-        </div>
 
-        {error && (
-          <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 px-3 py-2 text-xs text-rose-700 dark:text-rose-200">
-            {error}
+          <div className="grid grid-cols-3 gap-2.5 text-xs">
+            <label className="space-y-1">
+              <span className="text-slate-500">سن (سال)</span>
+              <input type="number" placeholder="۲۵" value={age} onChange={(e) => setAge(e.target.value)} className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+            </label>
+            <label className="space-y-1">
+              <span className="text-slate-500">قد (سانتی‌متر)</span>
+              <input type="number" placeholder="۱۷۵" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+            </label>
+            <label className="space-y-1">
+              <span className="text-slate-500">وزن فعلی (کیلو)</span>
+              <input type="number" step="0.1" placeholder="۷۰" value={weightKg} onChange={(e) => setWeightKg(e.target.value)} className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+            </label>
           </div>
-        )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <label className="space-y-1">
-            <span className="font-semibold text-slate-700 dark:text-slate-200">اسمت *</span>
-            <input
-              type="text"
-              required
-              placeholder="مثلاً: علیرضا، سارا، ..."
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5"
-            />
-          </label>
-          <label className="space-y-1">
-            <span className="font-semibold text-slate-700 dark:text-slate-200">شعار یا هدف کوتاه</span>
-            <input
-              type="text"
-              value={tagline}
-              onChange={(e) => setTagline(e.target.value)}
-              className="w-full rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5"
-            />
-          </label>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2.5 text-xs">
-          <label className="space-y-1">
-            <span className="text-slate-500">سن (سال)</span>
-            <input
-              type="number"
-              placeholder="۲۵"
-              value={age}
-              onChange={(e) => setAge(e.target.value)}
-              className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2"
-            />
-          </label>
-          <label className="space-y-1">
-            <span className="text-slate-500">قد (سانتی‌متر)</span>
-            <input
-              type="number"
-              placeholder="۱۷۸"
-              value={heightCm}
-              onChange={(e) => setHeightCm(e.target.value)}
-              className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2"
-            />
-          </label>
-          <label className="space-y-1">
-            <span className="text-slate-500">وزن فعلی (کیلو)</span>
-            <input
-              type="number"
-              step="0.1"
-              placeholder="۷۵"
-              value={weightKg}
-              onChange={(e) => setWeightKg(e.target.value)}
-              className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2"
-            />
-          </label>
-        </div>
-
-        <div className="space-y-2">
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">انتخاب تم رنگی:</span>
-          <div className="grid grid-cols-3 gap-2">
-            {COLOR_THEMES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTheme(t.id)}
-                className={`flex items-center gap-1.5 p-2 rounded-xl border text-[11px] font-semibold ${
-                  theme === t.id
-                    ? 'border-slate-900 dark:border-white bg-slate-100 dark:bg-slate-800'
-                    : 'border-slate-200 dark:border-slate-800'
-                }`}
-              >
-                <span
-                  className="w-4 h-4 rounded-full shrink-0"
-                  style={{ background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})` }}
-                />
-                <span className="truncate">{t.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-            بخش‌هایی که نیاز داری را انتخاب کن:
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {MODULE_LABELS.map((m) => {
-              const on = modules[m.key];
-              return (
+          <div className="space-y-2">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">انتخاب تم رنگی:</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto">
+              {COLOR_THEMES.map((t) => (
                 <button
-                  key={m.key}
+                  key={t.id}
                   type="button"
-                  onClick={() => setModules((prev) => ({ ...prev, [m.key]: !prev[m.key] }))}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
-                    on
-                      ? 'bg-[#004D98] text-white border-[#004D98]'
-                      : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500'
+                  onClick={() => {
+                    setTheme(t.id);
+                    store.updateSettings({ colorTheme: t.id });
+                  }}
+                  className={`flex items-center gap-1.5 p-2 rounded-xl border text-[11px] font-semibold ${
+                    theme === t.id
+                      ? 'border-slate-900 dark:border-white bg-slate-100 dark:bg-slate-800'
+                      : 'border-slate-200 dark:border-slate-800'
                   }`}
                 >
-                  {on ? '✓ ' : ''}
-                  {m.label}
+                  <span
+                    className="w-4 h-4 rounded-full shrink-0"
+                    style={{ background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})` }}
+                  />
+                  <span className="truncate">{t.label}</span>
                 </button>
-              );
-            })}
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              بخش‌هایی که نیاز داری را انتخاب کن:
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {MODULE_LABELS.map((m) => {
+                const on = modules[m.key];
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    onClick={() => setModules((prev) => ({ ...prev, [m.key]: !prev[m.key] }))}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                      on
+                        ? 'bg-brand-primary text-white border-transparent'
+                        : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500'
+                    }`}
+                  >
+                    {on ? '✓ ' : ''}
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2 pt-2">
+            <button
+              type="submit"
+              className="flex-1 py-3 rounded-2xl bg-brand-gradient text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md"
+            >
+              <Sparkles className="w-4 h-4" />
+              ادامه برای شخصی‌سازی برنامه ←
+            </button>
+            <label className="py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+              <Upload className="w-4 h-4" />
+              بازیابی بکاپ JSON
+              <input type="file" accept="application/json" onChange={handleImportBackup} className="hidden" />
+            </label>
+          </div>
+        </form>
+      ) : (
+        <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
+          <div>
+            <p className="text-[11px] font-semibold text-brand-primary">قدم ۲ از ۲ · شخصی‌سازی هوشمند</p>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+              برنامه‌ات را دقیقاً برای خودت بساز!
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              پرامپت زیر را کپی کن، به سوالاتش جواب بده و به یک هوش مصنوعی (ChatGPT / Gemini / Claude) بده. خروجی JSON را همین‌جا پیست یا آپلود کن تا قالب روزانه، عادت‌ها و بخش‌هایت دقیقاً مطابق زندگی تو چیده شود.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">پرامپت سوالات شخصی‌سازی:</span>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(AI_PROFILE_PROMPT);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand-primary text-white text-xs font-semibold"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                {copied ? 'کپی شد!' : 'کپی پرامپت'}
+              </button>
+            </div>
+            <pre
+              dir="ltr"
+              className="max-h-28 overflow-y-auto rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-[11px] text-slate-600 dark:text-slate-300 whitespace-pre-wrap"
+            >
+              {AI_PROFILE_PROMPT}
+            </pre>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">خروجی JSON هوش مصنوعی:</span>
+              <label className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold cursor-pointer">
+                <FileUp className="w-3.5 h-3.5" />
+                آپلود فایل
+                <input type="file" accept=".json,.txt,application/json,text/plain" onChange={handleAiFile} className="hidden" />
+              </label>
+            </div>
+            <textarea
+              rows={4}
+              dir="ltr"
+              value={aiJson}
+              onChange={(e) => setAiJson(e.target.value)}
+              placeholder='{ "workdayBlocks": [...], "offdayBlocks": [...], ... }'
+              className="w-full rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 text-xs font-mono"
+            />
+            {aiError && <p className="text-xs text-rose-600">{aiError}</p>}
+            {aiJson.trim() && !aiPreview && (
+              <button
+                type="button"
+                onClick={handleParseAi}
+                className="px-4 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold"
+              >
+                بررسی و پیش‌نمایش JSON
+              </button>
+            )}
+          </div>
+
+          {aiPreview && (
+            <div className="rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-3.5 text-xs space-y-2">
+              <p className="font-bold text-emerald-900 dark:text-emerald-200">
+                پروفایل آماده اعمال است! ({toPersianDigits(aiPreview.customTemplates?.workday?.length ?? 0)} بخش روز کاری)
+              </p>
+              <button
+                type="button"
+                onClick={applyAiAndFinish}
+                className="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold"
+              >
+                اعمال برنامه شخصی من و ورود به اپ
+              </button>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setStep('profile')}
+              className="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            >
+              بازگشت به قدم قبل
+            </button>
+            <button
+              type="button"
+              onClick={finishWithGeneral}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
+            >
+              فعلاً با برنامه عمومی شروع کن (بعداً تنظیم می‌کنم)
+            </button>
           </div>
         </div>
-
-        <div className="flex flex-col sm:flex-row gap-2 pt-2">
-          <button
-            type="submit"
-            className="flex-1 py-3 rounded-2xl bg-brand-gradient text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md"
-          >
-            <Sparkles className="w-4 h-4" />
-            شروع استفاده از «برنامه»
-          </button>
-          <label className="py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
-            <Upload className="w-4 h-4" />
-            بازیابی بکاپ JSON
-            <input type="file" accept="application/json" onChange={handleImportBackup} className="hidden" />
-          </label>
-        </div>
-      </form>
+      )}
     </div>
   );
 };

@@ -96,12 +96,18 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           {daysIso.map((iso) => {
             const dType = getDayType(iso, state);
             const dual = formatDualDate(iso, mode);
-            const hasFootball = state.footballMatches.some((m) => m.date === iso);
+            const hasFootball =
+              state.settings.enabledModules.football &&
+              state.footballMatches.some((m) => m.date === iso);
             const isHoliday = dType === 'holiday' || dType === 'friday';
-            const hasLeave = (state.workLogs[iso]?.leaveHours ?? 0) > 0;
+            const hasLeave =
+              state.settings.enabledModules.work && (state.workLogs[iso]?.leaveHours ?? 0) > 0;
             const meal = state.mealPlans[iso];
             const missingMeal =
-              dType === 'workday' && (!meal?.breakfastId || !meal?.dinnerId || !meal?.morningSnackId);
+              state.settings.enabledModules.diet &&
+              Boolean(state.dietPlan) &&
+              dType === 'workday' &&
+              (!meal?.breakfastId || !meal?.dinnerId || !meal?.morningSnackId);
             const dayLog = state.dayLogs[iso];
             const sched = buildDaySchedule(iso, state);
             const checkable = sched.blocks.filter(isCheckableBlock);
@@ -119,43 +125,55 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               <button
                 key={iso}
                 onClick={() => onSelectDate(iso)}
-                className={`relative flex flex-col justify-between p-1.5 sm:p-2 min-h-[64px] sm:min-h-[76px] rounded-2xl border text-right transition ${
+                className={`relative flex flex-col items-center justify-between py-2 px-1 min-h-[70px] sm:min-h-[80px] rounded-2xl border text-center transition ${
                   isSelected
-                    ? 'bg-[#004D98] text-white border-[#004D98] shadow-sm'
+                    ? 'bg-brand-primary text-white border-transparent shadow-sm'
                     : isHoliday
-                    ? 'bg-[#A50044]/5 dark:bg-[#A50044]/15 border-[#A50044]/20 text-slate-900 dark:text-slate-100'
-                    : 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:border-[#004D98]/40'
+                    ? 'bg-[#A50044]/6 dark:bg-[#A50044]/15 border-[#A50044]/20 text-slate-900 dark:text-slate-100'
+                    : 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:border-slate-400/50'
                 }`}
               >
-                <div className="flex items-start justify-between w-full">
+                {/* Primary date on top, secondary cleanly below it */}
+                <div className="flex flex-col items-center">
                   <span
-                    className={`text-sm font-bold leading-none ${
+                    className={`text-sm font-bold leading-tight ${
                       isSelected ? 'text-white' : isHoliday ? 'text-[#A50044] dark:text-rose-300' : ''
                     }`}
                   >
                     {dual.primaryDayNum}
                   </span>
-                  <span className={`text-[9px] leading-none ${isSelected ? 'text-blue-200' : 'text-slate-400'}`}>
+                  <span
+                    dir="ltr"
+                    className={`text-[9px] leading-tight mt-0.5 whitespace-nowrap ${
+                      isSelected ? 'text-white/75' : 'text-slate-400'
+                    }`}
+                  >
                     {dual.secondaryDayNum}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1 mt-1 min-h-[12px]">
-                  {hasFootball && <span className="text-[10px] leading-none" title="فوتبال">⚽</span>}
+                {/* Clean centered indicators row */}
+                <div className="flex items-center justify-center gap-1 mt-1 h-3">
+                  {hasFootball && (
+                    <span className="text-[10px] leading-none" title="فوتبال">
+                      ⚽
+                    </span>
+                  )}
                   {hasLeave && <span className="w-1.5 h-1.5 rounded-full bg-purple-500" title="مرخصی" />}
                   {missingMeal && !isSelected && (
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400" title="وعده انتخاب نشده" />
                   )}
                 </div>
 
+                {/* Slim progress strip */}
                 <div
-                  className={`h-1 w-full rounded-full mt-1 overflow-hidden ${
+                  className={`h-1 w-4/5 rounded-full mt-1 overflow-hidden ${
                     isSelected ? 'bg-white/25' : 'bg-slate-200/70 dark:bg-slate-800'
                   }`}
                 >
                   {pct > 0 && (
                     <div
-                      className={`h-full rounded-full ${isSelected ? 'bg-[#EDBB00]' : 'bg-[#004D98]'}`}
+                      className={`h-full rounded-full ${isSelected ? 'bg-amber-300' : 'bg-brand-primary'}`}
                       style={{ width: `${pct}%` }}
                     />
                   )}

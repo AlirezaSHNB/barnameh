@@ -507,6 +507,12 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
             </label>
           </div>
           {backupMsg && <p className="text-emerald-600">{backupMsg}</p>}
+          <button
+            onClick={() => store.updateSettings({ tourDone: false })}
+            className="w-full py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800/60"
+          >
+            مشاهده مجدد تور راهنمای اپ
+          </button>
         </div>
       </div>
     </div>

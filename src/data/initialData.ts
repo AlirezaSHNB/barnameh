@@ -1,7 +1,5 @@
 import type {
   AppState,
-  DietPlan,
-  FoodShoppingItem,
   FootballMatch,
   Holiday,
   MeasurementEntry,
@@ -10,101 +8,7 @@ import type {
 } from '../types';
 import { jalaliToIso } from '../engine/jalali';
 
-export const INITIAL_DIET_PLAN: DietPlan = {
-  id: 'plan-sample-1',
-  title: 'برنامه غذایی نمونه (قابل حذف و جایگزینی)',
-  dietitian: 'برنامه نمونه',
-  startDate: jalaliToIso(1405, 9, 2),
-  durationDays: 30,
-  updatedAt: '2026-12-19',
-  rules: [
-    'پیاده‌روی روزانه نیم تا یک ساعت فراموش نشود.',
-    'قبل از پیاده‌روی ناشتا نباش؛ بعد از آن ۱ لیوان شیر کم‌چرب.',
-    'در همه شام‌ها یک پیاله ماست کم‌چرب.',
-    'اختیاری: روزانه ۳۰ گرم شیرینی یا شکلات.',
-    'مصرف مکمل‌ها در دوره رژیم اجباری است؛ تمام شدن هر مکمل را به کارشناس خبر بده.',
-  ],
-  items: {
-    breakfast: [
-      { id: 'bf-1', title: 'املت سبزیجات', details: '۱ تخم‌مرغ + ۱۰۰ گرم قارچ + ۱ گوجه + ۱ ق.چ روغن + ۱ واحد نان', ingredients: ['تخم‌مرغ', 'قارچ', 'گوجه', 'نان'] },
-      { id: 'bf-2', title: 'فرنی جو دوسر و موز', details: '۲ ق.غ جو دوسر + نصف لیوان شیر + نصف موز + دارچین + ۱ گردو', ingredients: ['جو دوسر', 'شیر کم‌چرب', 'موز', 'دارچین', 'گردو'] },
-      { id: 'bf-3', title: 'نان و پنیر و گردو', details: '۱ قوطی کبریت پنیر + نصف گردو + ۲ واحد نان + خیار و گوجه', ingredients: ['نان', 'پنیر', 'گردو', 'خیار', 'گوجه'] },
-      { id: 'bf-4', title: 'تست تخم‌مرغ و کره بادام‌زمینی', details: '۱ واحد نان + نصف ق.غ کره بادام‌زمینی + ۱ تخم‌مرغ آبپز + ۱ ق.چ کنجد', ingredients: ['نان', 'کره بادام‌زمینی', 'تخم‌مرغ', 'کنجد'] },
-      { id: 'bf-5', title: 'اسموتی پروتئینی', details: 'نصف لیوان ماست یونانی + ¼ لیوان شیر + ۱۰۰ گرم میوه + ۱ ق.م جو دوسر', ingredients: ['ماست یونانی', 'شیر کم‌چرب', 'میوه فصل', 'جو دوسر'] },
-      { id: 'bf-6', title: 'عدسی', details: '۴ ق.غ عدس پخته + ۱ ق.چ روغن زیتون + آبلیمو و گلپر + ۱ واحد نان', ingredients: ['عدس', 'روغن زیتون', 'نان'] },
-      { id: 'bf-7', title: 'ماست و گرانولا و سیب', details: '۱ لیوان ماست + ۲ ق.غ گرانولا + نصف سیب + دارچین', ingredients: ['ماست کم‌چرب', 'گرانولا', 'سیب', 'دارچین'] },
-      { id: 'bf-8', title: 'تست پنیر و تخم‌مرغ', details: '۱ واحد نان + ۱ تخم‌مرغ آبپز + نصف قوطی کبریت پنیر + سبزیجات', ingredients: ['نان', 'تخم‌مرغ', 'پنیر', 'کاهو و گوجه'] },
-      { id: 'bf-9', title: 'فرنی ارده و شیره', details: '۲ ق.غ آرد گندم + ۱ لیوان شیر کم‌چرب + ۱ ق.م ارده + ۱ ق.م شیره', ingredients: ['آرد گندم', 'شیر کم‌چرب', 'ارده', 'شیره'] },
-      { id: 'bf-10', title: 'پنکیک رژیمی', details: '۱ موز کوچک + ۳ ق.غ جو دوسر آسیاب‌شده + ۱ تخم‌مرغ + دارچین', ingredients: ['موز', 'جو دوسر', 'تخم‌مرغ', 'دارچین'] },
-    ],
-    lunch: [
-      { id: 'ln-1', title: 'قیمه بادمجان', details: '۶ ق.غ برنج + ۳۰ گرم گوشت + ۲ ق.غ لپه + ۱ بادمجان بخارپز + سالاد شیرازی + دوغ', ingredients: ['برنج', 'گوشت', 'لپه', 'بادمجان', 'دوغ'] },
-      { id: 'ln-2', title: 'کته مرغ و گوجه', details: '۶۰ گرم سینه مرغ + ۱ گوجه + ۶ ق.غ برنج + سالاد کاهو و شوید + چای سبز', ingredients: ['سینه مرغ', 'گوجه', 'برنج', 'کاهو'] },
-      { id: 'ln-3', title: 'قورمه سبزی', details: '۵ ق.غ برنج + ۴ ق.غ خورشت (۳۰ گرم سبزی آبپز + ۵۰ گرم گوشت + ۱ ق.غ لوبیا) + سالاد', ingredients: ['برنج', 'سبزی قورمه', 'گوشت', 'لوبیا'] },
-      { id: 'ln-4', title: 'استانبولی پلو', details: '۸ ق.غ استانبولی (۳۰ گرم گوشت + نصف سیب‌زمینی + ۵ ق.غ برنج) + سالاد هویج و کلم', ingredients: ['برنج', 'گوشت', 'سیب‌زمینی'] },
-      { id: 'ln-5', title: 'فسنجان با مرغ', details: '۵ ق.غ برنج + ۳ ق.غ خورشت (۱۰ گرم گردو + ۵۰ گرم مرغ) + سالاد + نصف لیوان دوغ', ingredients: ['برنج', 'مرغ', 'گردو', 'دوغ'] },
-      { id: 'ln-6', title: 'کتلت گوشت', details: '۳ کتلت کوچک (۴۰ گرم گوشت + ۱ سیب‌زمینی + ۱ تخم‌مرغ) + ۱ واحد نان یا ۴ ق.غ برنج', ingredients: ['گوشت چرخ‌کرده', 'سیب‌زمینی', 'تخم‌مرغ', 'سبزی خوردن'] },
-      { id: 'ln-7', title: 'خورشت بامیه یا کرفس', details: '۶ ق.غ برنج + ۸ ق.غ خورشت (۶۰ گرم گوشت + ۵۰ گرم بامیه/کرفس) + سالاد شیرازی', ingredients: ['برنج', 'گوشت', 'کرفس یا بامیه'] },
-      { id: 'ln-8', title: 'زرشک پلو با مرغ', details: '۶۰ گرم مرغ + ۷ ق.غ برنج + ۱ ق.غ زرشک + نوشیدنی دلخواه', ingredients: ['مرغ', 'برنج', 'زرشک'] },
-      { id: 'ln-9', title: 'خورشت کدو و هویج و لوبیا', details: '۱۰۰ گرم مخلوط سبزیجات + ۷ ق.غ برنج + ۴۵ گرم گوشت چرخ‌کرده + سالاد', ingredients: ['کدو سبز', 'هویج', 'لوبیا', 'برنج', 'گوشت چرخ‌کرده'] },
-      { id: 'ln-10', title: 'لوبیا پلو', details: '۱۰ ق.غ لوبیا پلو (۵ ق.غ برنج + ۴۰ گرم گوشت + ۴۰ گرم لوبیا سبز) + سبزی + دوغ', ingredients: ['برنج', 'گوشت', 'لوبیا سبز', 'دوغ'] },
-    ],
-    dinner: [
-      { id: 'dn-1', title: 'سوپ جو و مرغ و سبزیجات', details: '۱۲ ق.غ سوپ (۴۰ گرم مرغ + ۱۵ گرم جو + ۳۰ گرم سبزیجات) + ۱ پیاله ماست کم‌چرب', ingredients: ['سینه مرغ', 'جو', 'هویج', 'ماست کم‌چرب'] },
-      { id: 'dn-2', title: 'خوراک سبزیجات و تخم‌مرغ', details: 'کاهو و جعفری و خیار + ۲ تخم‌مرغ آبپز + ۳ زیتون + ۱ واحد نان + ماست', ingredients: ['تخم‌مرغ', 'کاهو', 'خیار', 'زیتون', 'نان', 'ماست کم‌چرب'] },
-      { id: 'dn-3', title: 'خوراک کدو و مرغ', details: '۵۰ گرم مرغ + ۱ لیوان کدو یا لوبیا سبز + گوجه و پیاز + زعفران + ماست', ingredients: ['سینه مرغ', 'کدو سبز', 'گوجه', 'ماست کم‌چرب'] },
-      { id: 'dn-4', title: 'آش جو یا آش دوغ', details: '۸ ق.غ آش (۲۵ گرم حبوبات + ۳۰ گرم جو + ۵۰ گرم سبزی) + نصف لیوان دوغ + ماست', ingredients: ['جو', 'سبزی آش', 'دوغ', 'ماست کم‌چرب'] },
-      { id: 'dn-5', title: 'املت قارچ و فلفل دلمه‌ای', details: '۲ تخم‌مرغ + ۱۰۰ گرم قارچ + ۳۰ گرم فلفل دلمه + ۱ واحد نان + ماست', ingredients: ['تخم‌مرغ', 'قارچ', 'فلفل دلمه‌ای', 'نان', 'ماست کم‌چرب'] },
-      { id: 'dn-6', title: 'ماکارونی', details: '۶ ق.غ ماکارونی با ۱۵ گرم گوشت + ۱ پیاله سالاد شیرازی + ماست', ingredients: ['ماکارونی', 'گوشت چرخ‌کرده', 'ماست کم‌چرب'] },
-      { id: 'dn-7', title: 'خوراک مرغ و سبزیجات', details: '۶۰ گرم سینه مرغ + ۸۰ گرم قارچ و گل‌کلم آبپز + ۱ سفیده تخم‌مرغ + ۱ نان + ماست', ingredients: ['سینه مرغ', 'قارچ', 'گل‌کلم', 'نان', 'ماست کم‌چرب'] },
-      { id: 'dn-8', title: 'خوراک گوشت و سبزیجات', details: '۳۵ گرم گوشت چرخ‌کرده + ۱ ق.غ لپه + فلفل دلمه‌ای + پیاز و رب + ماست', ingredients: ['گوشت چرخ‌کرده', 'لپه', 'فلفل دلمه‌ای', 'ماست کم‌چرب'] },
-      { id: 'dn-9', title: 'سالاد الویه رژیمی', details: '۶ ق.غ الویه (۴۵ گرم مرغ + ۱ سیب‌زمینی + ۲ ق.غ ماست یونانی) + ۱ نان + ماست', ingredients: ['سینه مرغ', 'سیب‌زمینی', 'خیارشور', 'ماست یونانی', 'نان'] },
-      { id: 'dn-10', title: 'مرغ و بادمجان در هواپز', details: '۴۵ گرم سینه مرغ + ۱ بادمجان هواپز + گوجه و پیاز + ۱ نان + ماست', ingredients: ['سینه مرغ', 'بادمجان', 'گوجه', 'نان', 'ماست کم‌چرب'] },
-    ],
-    snack: [
-      { id: 's1-1', title: 'سیب و دارچین', details: 'نصف سیب متوسط + کمی پودر دارچین', perishable: false, ingredients: ['سیب', 'دارچین'] },
-      { id: 's1-2', title: 'ماست و خیار', details: '۳ ق.غ ماست + نصف خیار رنده‌شده + نعناع (فقط صبح)', perishable: true, ingredients: ['ماست کم‌چرب', 'خیار', 'نعناع'] },
-      { id: 's1-3', title: 'چوب هویج و کرفس', details: '۱ هویج متوسط + ۱ ساقه کوچک کرفس + آبلیمو و نمک', perishable: false, ingredients: ['هویج', 'کرفس'] },
-      { id: 's1-4', title: 'موز و بادام', details: '۱ موز کوچک (هفته‌ای یکبار) + ۲ بادام درختی', perishable: false, ingredients: ['موز', 'بادام درختی'] },
-      { id: 's1-5', title: 'بیسکوییت ساقه‌طلایی و چای', details: 'نصف بیسکوییت ساقه‌طلایی + ۱ فنجان چای', perishable: false, ingredients: ['بیسکوییت ساقه‌طلایی', 'چای'] },
-      { id: 's1-6', title: 'بادام درختی و چای', details: '۶ بادام درختی + ۱ فنجان چای', perishable: false, ingredients: ['بادام درختی', 'چای'] },
-      { id: 's1-7', title: 'نارنگی کوچک', details: '۱ نارنگی کوچک', perishable: false, ingredients: ['نارنگی'] },
-      { id: 's1-8', title: 'پاپ‌کورن خانگی', details: '۱ پیاله ماست‌خوری پاپ‌کورن خانگی', perishable: false, ingredients: ['ذرت پاپ‌کورن'] },
-      { id: 's1-9', title: 'خرما و چای', details: '۲ خرما + ۱ فنجان چای', perishable: false, ingredients: ['خرما', 'چای'] },
-      { id: 's1-10', title: 'کیک کوچک و قهوه', details: '۱ قوطی کبریت کیک + ۱ فنجان قهوه', perishable: false, ingredients: ['کیک رژیمی', 'قهوه'] },
-      { id: 's2-1', title: 'بیسکوییت و ماست/شیر', details: '۲ بیسکوییت ترد یا لوتوس + ۲ ق.غ ماست یونانی (فقط صبح)', perishable: true, ingredients: ['بیسکوییت ترد', 'ماست یونانی'] },
-      { id: 's2-2', title: 'سیب تنوری در هواپز', details: '۱ سیب + نصف گردو + دارچین', perishable: false, ingredients: ['سیب', 'گردو', 'دارچین'] },
-      { id: 's2-3', title: 'ماست کم‌چرب و خیار', details: 'نصف لیوان ماست کم‌چرب + ۱ خیار رنده‌شده + نعناع (فقط صبح)', perishable: true, ingredients: ['ماست کم‌چرب', 'خیار'] },
-      { id: 's2-4', title: 'شیر و موز و دارچین', details: 'نصف لیوان شیر + نصف موز + دارچین (فقط صبح)', perishable: true, ingredients: ['شیر کم‌چرب', 'موز', 'دارچین'] },
-      { id: 's2-5', title: 'تست پنیر و گردو و خیارشور', details: '۱ نان + نصف قوطی کبریت پنیر + نصف گردو + ۱ خیارشور (فقط صبح)', perishable: true, ingredients: ['نان', 'پنیر', 'گردو', 'خیارشور'] },
-      { id: 's2-6', title: 'پودینگ دانه چیا', details: '۳ ق.غ ماست + ۲ ق.م دانه چیا + ۳ بادام + ۱ ق.م عسل (فقط صبح)', perishable: true, ingredients: ['ماست کم‌چرب', 'دانه چیا', 'بادام درختی', 'عسل'] },
-      { id: 's2-7', title: 'خرما و ارده', details: '۲ خرما + ۱ ق.چ ارده (ماندگار، عالی برای عصر)', perishable: false, ingredients: ['خرما', 'ارده'] },
-      { id: 's2-8', title: 'سالاد خیار و گوجه و پنیر', details: '۱ خیار + ۱ گوجه + ۱ قوطی کبریت پنیر + آویشن (فقط صبح)', perishable: true, ingredients: ['خیار', 'گوجه', 'پنیر'] },
-      { id: 's2-9', title: 'بیسکوییت پتی‌بور و چای', details: '۳ بیسکوییت پتی‌بور + ۱ فنجان چای (ماندگار)', perishable: false, ingredients: ['بیسکوییت پتی‌بور', 'چای'] },
-      { id: 's2-10', title: 'موز و کره بادام‌زمینی و قهوه', details: '۱ موز + ۱ ق.غ کره بادام‌زمینی + ۱ فنجان قهوه تلخ (عالی قبل پیاده‌روی)', perishable: false, ingredients: ['موز', 'کره بادام‌زمینی', 'قهوه'] },
-    ],
-    lateNight: [
-      { id: 'ln-n1', title: 'شیر و دارچین', details: '¼ لیوان شیر کم‌چرب + کمی پودر دارچین', ingredients: ['شیر کم‌چرب', 'دارچین'] },
-      { id: 'ln-n2', title: 'خیار با نمک و آبلیمو', details: '۱ خیار + کمی نمک و آبلیمو', ingredients: ['خیار'] },
-      { id: 'ln-n3', title: 'چای بابونه و خرما', details: '۱ فنجان چای بابونه + ۱ خرمای کوچک', ingredients: ['چای بابونه', 'خرما'] },
-      { id: 'ln-n4', title: 'دوغ خانگی', details: '¼ لیوان ماست + نصف لیوان آب + نعناع و نمک', ingredients: ['ماست کم‌چرب'] },
-      { id: 'ln-n5', title: 'بادام درختی', details: '۳ مغز بادام درختی', ingredients: ['بادام درختی'] },
-      { id: 'ln-n6', title: 'گوجه گیلاسی', details: '۴ گوجه گیلاسی + کمی نمک و آویشن', ingredients: ['گوجه گیلاسی'] },
-    ],
-  },
-};
-
-export const INITIAL_SUPPLEMENTS: Supplement[] = [
-  { id: 'sup-multi', name: 'مولتی‌ویتامین', frequency: 'daily_morning', slot: 'breakfast', anchorDate: '2026-12-19', stockCount: 25, lowStockThreshold: 5 },
-  { id: 'sup-gt', name: 'گرین تیدین', frequency: 'twice_daily', slot: 'breakfast', anchorDate: '2026-12-19', note: 'هر ۱۲ ساعت با غذا', stockCount: 40, lowStockThreshold: 10 },
-  { id: 'sup-b12', name: 'ویتامین B12 (۵۰۰)', frequency: 'daily_lunch', slot: 'lunch', anchorDate: '2026-12-19', stockCount: 25, lowStockThreshold: 5 },
-  { id: 'sup-omega', name: 'امگا ۳ (کپسول ژله‌ای)', frequency: 'every_other_day', slot: 'lunch', anchorDate: '2026-12-19', stockCount: 15, lowStockThreshold: 4 },
-  { id: 'sup-vitd', name: 'ویتامین D (۵۰۰۰۰)', frequency: 'monthly', slot: 'lunch', anchorDate: '2026-12-19', monthDay: 1, stockCount: 3, lowStockThreshold: 1 },
-];
-
-export const INITIAL_MEASUREMENTS: MeasurementEntry[] = [];
-
-// Official Iranian 1405 solar + major lunar holidays (editable by user in app)
+// Official Iranian 1405 public holidays (editable by user in app)
 export const INITIAL_HOLIDAYS_1405: Holiday[] = [
   { date: jalaliToIso(1405, 1, 1), title: 'جشن نوروز', isOfficial: true },
   { date: jalaliToIso(1405, 1, 2), title: 'عید نوروز', isOfficial: true },
@@ -114,114 +18,16 @@ export const INITIAL_HOLIDAYS_1405: Holiday[] = [
   { date: jalaliToIso(1405, 1, 13), title: 'روز طبیعت', isOfficial: true },
   { date: jalaliToIso(1405, 3, 14), title: 'رحلت امام خمینی', isOfficial: true },
   { date: jalaliToIso(1405, 3, 15), title: 'قیام ۱۵ خرداد', isOfficial: true },
-  { date: jalaliToIso(1405, 10, 2), title: 'ولادت حضرت علی (ع) - تخمینی قمری', isOfficial: true },
-  { date: jalaliToIso(1405, 10, 16), title: 'مبعث حضرت رسول (ص) - تخمینی قمری', isOfficial: true },
-  { date: jalaliToIso(1405, 11, 4), title: 'ولادت حضرت مهدی (عج) - تخمینی قمری', isOfficial: true },
+  { date: jalaliToIso(1405, 10, 2), title: 'ولادت حضرت علی (ع)', isOfficial: true },
+  { date: jalaliToIso(1405, 10, 16), title: 'مبعث حضرت رسول (ص)', isOfficial: true },
+  { date: jalaliToIso(1405, 11, 4), title: 'نیمه شعبان', isOfficial: true },
   { date: jalaliToIso(1405, 11, 22), title: 'پیروزی انقلاب اسلامی', isOfficial: true },
   { date: jalaliToIso(1405, 12, 29), title: 'ملی شدن صنعت نفت', isOfficial: true },
 ];
 
-// Remaining 2026-27 FC Barcelona fixtures (La Liga + UCL) converted to Iran Time (UTC+3:30)
-export const INITIAL_BARCA_MATCHES: FootballMatch[] = [
-  { id: 'fcb-1', date: '2026-12-19', time: '23:30', competition: 'La Liga', home: 'Barcelona', away: 'Real Sociedad', timeConfirmed: true, durationMinutes: 120 },
-  { id: 'fcb-2', date: '2027-01-02', time: '23:30', competition: 'La Liga', home: 'RCD Espanyol', away: 'Barcelona', timeConfirmed: true, durationMinutes: 120 },
-  { id: 'fcb-3', date: '2027-01-10', time: '23:30', competition: 'La Liga', home: 'CA Osasuna', away: 'Barcelona', timeConfirmed: true, durationMinutes: 120 },
-  { id: 'fcb-4', date: '2027-01-17', time: 'TBD', competition: 'La Liga', home: 'Barcelona', away: 'Elche CF', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-5', date: '2027-01-20', time: '23:30', competition: 'UCL', home: 'Sporting CP', away: 'Barcelona', timeConfirmed: true, durationMinutes: 120 },
-  { id: 'fcb-6', date: '2027-01-24', time: 'TBD', competition: 'La Liga', home: 'Deportivo Alavés', away: 'Barcelona', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-7', date: '2027-01-27', time: '23:30', competition: 'UCL', home: 'Barcelona', away: 'Como', timeConfirmed: true, durationMinutes: 120 },
-  { id: 'fcb-8', date: '2027-01-31', time: 'TBD', competition: 'La Liga', home: 'Barcelona', away: 'Valencia CF', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-9', date: '2027-02-14', time: 'TBD', competition: 'La Liga', home: 'Villarreal CF', away: 'Barcelona', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-10', date: '2027-02-21', time: 'TBD', competition: 'La Liga', home: 'Barcelona', away: 'Levante UD', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-11', date: '2027-02-28', time: 'TBD', competition: 'La Liga', home: 'Athletic Club', away: 'Barcelona', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-12', date: '2027-03-07', time: 'TBD', competition: 'La Liga', home: 'Barcelona', away: 'Real Betis', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-13', date: '2027-03-14', time: 'TBD', competition: 'La Liga', home: 'Barcelona', away: 'RC Deportivo', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-14', date: '2027-03-21', time: 'TBD', competition: 'La Liga', home: 'Rayo Vallecano', away: 'Barcelona', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-15', date: '2027-04-04', time: 'TBD', competition: 'La Liga', home: 'Barcelona', away: 'Sevilla FC', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-16', date: '2027-04-11', time: 'TBD', competition: 'La Liga', home: 'R. Racing Club', away: 'Barcelona', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-17', date: '2027-04-18', time: 'TBD', competition: 'La Liga', home: 'Barcelona', away: 'RCD Espanyol', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-18', date: '2027-04-21', time: 'TBD', competition: 'La Liga', home: 'Celta', away: 'Barcelona', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-19', date: '2027-05-02', time: 'TBD', competition: 'La Liga', home: 'Barcelona', away: 'CA Osasuna', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-20', date: '2027-05-09', time: 'TBD', competition: 'La Liga', home: 'Real Madrid', away: 'Barcelona', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-21', date: '2027-05-16', time: 'TBD', competition: 'La Liga', home: 'Real Sociedad', away: 'Barcelona', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-22', date: '2027-05-23', time: 'TBD', competition: 'La Liga', home: 'Barcelona', away: 'Málaga CF', timeConfirmed: false, durationMinutes: 120 },
-  { id: 'fcb-23', date: '2027-05-30', time: 'TBD', competition: 'La Liga', home: 'Getafe CF', away: 'Barcelona', timeConfirmed: false, durationMinutes: 120 },
-];
-
-// Monthly (30-day) food shopping for the current plan — approximate amounts.
-const FOOD_SHOPPING_RAW: [string, string, string][] = [
-  ['نان (سنگک/بربری/جو)', 'حدود ۴۵ واحد', 'نان و غلات'],
-  ['جو دوسر', '۵۰۰ گرم', 'نان و غلات'],
-  ['گرانولا', '۲۵۰ گرم', 'نان و غلات'],
-  ['برنج', '۲ کیلو', 'نان و غلات'],
-  ['ماکارونی', '۵۰۰ گرم', 'نان و غلات'],
-  ['جو پرک (سوپ/آش)', '۲۵۰ گرم', 'نان و غلات'],
-  ['آرد گندم', '۲۵۰ گرم', 'نان و غلات'],
-  ['شیر کم‌چرب', '۱۰ لیتر', 'لبنیات'],
-  ['ماست کم‌چرب', '۶ کیلو', 'لبنیات'],
-  ['ماست یونانی', '۱ کیلو', 'لبنیات'],
-  ['پنیر', '۶۰۰ گرم', 'لبنیات'],
-  ['دوغ', '۴ بطری', 'لبنیات'],
-  ['تخم‌مرغ', '۳۰ عدد', 'پروتئین'],
-  ['سینه مرغ', '۲ کیلو', 'پروتئین'],
-  ['گوشت چرخ‌کرده', '۱ کیلو', 'پروتئین'],
-  ['گوشت خورشتی', '۵۰۰ گرم', 'پروتئین'],
-  ['عدس', '۵۰۰ گرم', 'حبوبات'],
-  ['لپه', '۲۵۰ گرم', 'حبوبات'],
-  ['لوبیا قرمز/چیتی', '۵۰۰ گرم', 'حبوبات'],
-  ['نخود', '۲۵۰ گرم', 'حبوبات'],
-  ['گوجه‌فرنگی', '۳ کیلو', 'سبزی و صیفی'],
-  ['خیار', '۴ کیلو', 'سبزی و صیفی'],
-  ['قارچ', '۱ کیلو', 'سبزی و صیفی'],
-  ['کاهو', '۴ عدد', 'سبزی و صیفی'],
-  ['هویج', '۲ کیلو', 'سبزی و صیفی'],
-  ['کرفس', '۲ بسته', 'سبزی و صیفی'],
-  ['پیاز', '۱.۵ کیلو', 'سبزی و صیفی'],
-  ['سیب‌زمینی', '۱.۵ کیلو', 'سبزی و صیفی'],
-  ['بادمجان', '۱ کیلو', 'سبزی و صیفی'],
-  ['کدو سبز', '۱ کیلو', 'سبزی و صیفی'],
-  ['فلفل دلمه‌ای', '۵۰۰ گرم', 'سبزی و صیفی'],
-  ['گل‌کلم', '۱ عدد', 'سبزی و صیفی'],
-  ['سبزی خوردن / جعفری / شوید', '۴ بسته', 'سبزی و صیفی'],
-  ['گوجه گیلاسی', '۵۰۰ گرم', 'سبزی و صیفی'],
-  ['خیارشور', '۱ شیشه', 'سبزی و صیفی'],
-  ['زیتون', '۱ شیشه', 'سبزی و صیفی'],
-  ['سیب', '۳ کیلو', 'میوه'],
-  ['موز', '۸ عدد', 'میوه'],
-  ['نارنگی', '۲ کیلو', 'میوه'],
-  ['خرما', '۵۰۰ گرم', 'میوه'],
-  ['گردو', '۲۵۰ گرم', 'آجیل و دانه'],
-  ['بادام درختی', '۲۵۰ گرم', 'آجیل و دانه'],
-  ['کره بادام‌زمینی', '۱ شیشه', 'آجیل و دانه'],
-  ['ارده', '۱ شیشه', 'آجیل و دانه'],
-  ['کنجد', '۱۰۰ گرم', 'آجیل و دانه'],
-  ['دانه چیا', '۱۰۰ گرم', 'آجیل و دانه'],
-  ['ذرت پاپ‌کورن', '۲۵۰ گرم', 'آجیل و دانه'],
-  ['روغن زیتون', '۱ بطری کوچک', 'سایر'],
-  ['دارچین', '۱ بسته', 'سایر'],
-  ['عسل', '۱ شیشه کوچک', 'سایر'],
-  ['شیره انگور', '۱ شیشه کوچک', 'سایر'],
-  ['بیسکوییت پتی‌بور / ترد', '۲ بسته', 'سایر'],
-  ['چای / چای سبز / بابونه', 'به اندازه', 'سایر'],
-  ['قهوه', 'به اندازه', 'سایر'],
-];
-
-export const INITIAL_FOOD_SHOPPING: FoodShoppingItem[] = FOOD_SHOPPING_RAW.map(([item, amount, category], i) => ({
-  id: `food-${i}`,
-  item,
-  amount,
-  category,
-  have: false,
-}));
-
-export const INITIAL_NON_FOOD: ShoppingItem[] = [
-  { id: 'nf-1', title: 'بطری آب ۱ لیتری دردار', checked: false },
-  { id: 'nf-2', title: 'کتاب کاغذی', checked: false },
-];
-
 export const DEFAULT_QUICK_HABITS = [
-  { id: 'exercise', label: 'ورزش ۱۰د', emoji: '🏋️' },
-  { id: 'book', label: 'کتاب', emoji: '📖' },
+  { id: 'exercise', label: 'ورزش', emoji: '🏃' },
+  { id: 'book', label: 'مطالعه', emoji: '📖' },
   { id: 'podcast', label: 'پادکست', emoji: '🎧' },
 ];
 
@@ -236,22 +42,28 @@ export const DEFAULT_ACTIVITY_TYPES = [
   { type: 'doctor' as const, label: 'دکتر / کار اداری', emoji: '🩺', defaultDuration: 90, mealsCompatible: false },
 ];
 
+export const INITIAL_SUPPLEMENTS: Supplement[] = [];
+export const INITIAL_BARCA_MATCHES: FootballMatch[] = [];
+export const INITIAL_NON_FOOD: ShoppingItem[] = [];
+export const INITIAL_MEASUREMENTS: MeasurementEntry[] = [];
+
 export const INITIAL_STATE: AppState = {
   version: 2,
   settings: {
     onboarded: false,
+    tourDone: false,
     profileName: '',
-    tagline: 'اول سالم‌تر، بعد مفیدتر',
+    tagline: 'برنامه شخصی و آرامش روزانه',
     age: undefined,
     heightCm: undefined,
     calendarMode: 'jalali-primary',
     themeMode: 'system',
-    colorTheme: 'blaugrana',
+    colorTheme: 'ocean',
     enabledModules: {
       work: true,
-      football: true,
+      football: false,
       diet: true,
-      supplements: true,
+      supplements: false,
       shopping: true,
       health: true,
       reports: true,
@@ -260,12 +72,12 @@ export const INITIAL_STATE: AppState = {
     quickHabits: DEFAULT_QUICK_HABITS,
     activityTypes: DEFAULT_ACTIVITY_TYPES,
     monthlyTargetHours: 176,
-    defaultCheckIn: '09:15',
+    defaultCheckIn: '09:00',
     leaveMonthlyAllowance: 20,
     leaveInitialBalance: 0,
     leaveStartIso: jalaliToIso(1405, 9, 26),
   },
-  dietPlan: INITIAL_DIET_PLAN,
+  dietPlan: null,
   pendingDietPlan: null,
   archivedDietPlans: [],
   supplements: INITIAL_SUPPLEMENTS,
@@ -275,7 +87,7 @@ export const INITIAL_STATE: AppState = {
   closedCycles: {},
   mealPlans: {},
   dayLogs: {},
-  foodShopping: INITIAL_FOOD_SHOPPING,
+  foodShopping: [],
   nonFoodShopping: INITIAL_NON_FOOD,
   measurements: INITIAL_MEASUREMENTS,
 };

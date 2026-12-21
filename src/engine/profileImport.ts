@@ -19,23 +19,31 @@ export interface ImportedProfile {
 }
 
 export const COLOR_THEMES: { id: ColorTheme; label: string; primary: string; secondary: string }[] = [
-  { id: 'blaugrana', label: 'بارسا (سرمه‌ای/اناری)', primary: '#004D98', secondary: '#A50044' },
-  { id: 'emerald', label: 'یشمی سلامت', primary: '#047857', secondary: '#0D9488' },
   { id: 'ocean', label: 'آبی اقیانوسی', primary: '#1D4ED8', secondary: '#0284C7' },
+  { id: 'emerald', label: 'یشمی سلامت', primary: '#047857', secondary: '#0D9488' },
+  { id: 'blaugrana', label: 'سرمه‌ای و اناری', primary: '#004D98', secondary: '#A50044' },
   { id: 'violet', label: 'بنفش آرام', primary: '#6D28D9', secondary: '#C026D3' },
-  { id: 'amber', label: 'کهربایی گرم', primary: '#B45309', secondary: '#DC2626' },
-  { id: 'slate', label: 'ذغالی مینیمال', primary: '#334155', secondary: '#0F172A' },
+  { id: 'rose', label: 'رز و مرجانی', primary: '#BE123C', secondary: '#F43F5E' },
+  { id: 'teal', label: 'فیروزه‌ای', primary: '#0F766E', secondary: '#0891B2' },
+  { id: 'amber', label: 'کهربایی گرم', primary: '#B45309', secondary: '#EA580C' },
+  { id: 'indigo', label: 'نیلی شب', primary: '#4338CA', secondary: '#6366F1' },
+  { id: 'forest', label: 'سبز جنگلی', primary: '#15803D', secondary: '#4D7C0F' },
+  { id: 'slate', label: 'ذغالی مینیمال', primary: '#334155', secondary: '#475569' },
 ];
 
 export const AI_PROFILE_PROMPT = `من می‌خواهم اپ «برنامه» (Barnameh) را دقیقاً برای سبک زندگی خودم شخصی‌سازی کنم.
-این مشخصات من است (اینجا برای هوش مصنوعی توضیح بده: شغلت چیه یا دانشجویی؟ ساعت بیداری و خواب؟ چه تفریحاتی مهمه؟ ورزش؟ رژیم داری یا نه؟ فوتبال می‌بینی یا نه؟):
-[اینجا درباره سبک زندگی و عادت‌های خودت بنویس]
+جواب سوالات زیر مشخصات من است:
+۱. شغل یا وضعیت من (شاغل، دانشجو، فریلنسر، ساعت کار و مسیر رفت‌وآمد): [پاسخ من]
+۲. ساعت بیداری و خواب در روزهای عادی و آخر هفته: [پاسخ من]
+۳. ورزش، عادت‌های روزانه و تفریحات مهم من (کتاب، گیم، پادکست، مدیتیشن، فوتبال و...): [پاسخ من]
+۴. آیا رژیم غذایی یا مکمل دارم؟ وعده‌های مهم من چه ساعتی هستند؟: [پاسخ من]
+۵. چه بخش‌هایی را در اپ نیاز دارم؟ (کار و مرخصی / فوتبال / رژیم / مکمل / خرید / سلامت / گزارش): [پاسخ من]
 
-لطفاً بر اساس توضیح بالا، فقط یک JSON خالص (بدون متن اضافه) دقیقاً با ساختار زیر بساز:
+لطفاً بر اساس پاسخ‌های بالا، فقط یک JSON خالص (بدون متن اضافه) دقیقاً با ساختار زیر بساز:
 {
   "profileName": "نام کاربر",
-  "tagline": "شعار کوتاه (مثلاً نظم و آرامش روزانه)",
-  "colorTheme": "blaugrana | emerald | ocean | violet | amber | slate",
+  "tagline": "شعار کوتاه",
+  "colorTheme": "ocean | emerald | blaugrana | violet | rose | teal | amber | indigo | forest | slate",
   "enabledModules": {
     "work": true,
     "football": false,
@@ -48,7 +56,7 @@ export const AI_PROFILE_PROMPT = `من می‌خواهم اپ «برنامه» (
   "quickHabits": [
     { "id": "h1", "label": "ورزش", "emoji": "🏃" },
     { "id": "h2", "label": "مطالعه", "emoji": "📖" },
-    { "id": "h3", "label": "مدیتیشن", "emoji": "🧘" }
+    { "id": "h3", "label": "پادکست", "emoji": "🎧" }
   ],
   "activityTypes": [
     { "type": "custom", "label": "فیلم", "emoji": "🎬", "defaultDuration": 120, "mealsCompatible": true },
@@ -56,7 +64,7 @@ export const AI_PROFILE_PROMPT = `من می‌خواهم اپ «برنامه» (
   ],
   "workdayBlocks": [
     { "title": "بیدار شدن و آب", "time": "07:30", "duration": 20, "category": "core", "checkable": false },
-    { "title": "کار یا مطالعه عمیق", "time": "09:00", "duration": 180, "category": "work", "checkable": false },
+    { "title": "کار یا مطالعه اصلی", "time": "09:00", "duration": 180, "category": "work", "checkable": false },
     { "title": "ورزش روزانه", "time": "18:30", "duration": 45, "category": "health", "checkable": true },
     { "title": "شام", "time": "20:30", "duration": 30, "category": "meal", "watchable": true },
     { "title": "خواب", "time": "23:30", "duration": 0, "category": "sleep" }
@@ -68,7 +76,18 @@ export const AI_PROFILE_PROMPT = `من می‌خواهم اپ «برنامه» (
   ]
 }`;
 
-const VALID_THEMES: ColorTheme[] = ['blaugrana', 'emerald', 'ocean', 'violet', 'amber', 'slate'];
+const VALID_THEMES: ColorTheme[] = [
+  'ocean',
+  'emerald',
+  'blaugrana',
+  'violet',
+  'rose',
+  'teal',
+  'amber',
+  'indigo',
+  'forest',
+  'slate',
+];
 const VALID_CATS: BlockCategory[] = [
   'core',
   'meal',

@@ -1,6 +1,16 @@
 export type CalendarMode = 'jalali-primary' | 'gregorian-primary';
 export type ThemeMode = 'system' | 'light' | 'dark';
-export type ColorTheme = 'blaugrana' | 'emerald' | 'ocean' | 'violet' | 'amber' | 'slate';
+export type ColorTheme =
+  | 'ocean'
+  | 'emerald'
+  | 'blaugrana'
+  | 'violet'
+  | 'rose'
+  | 'teal'
+  | 'amber'
+  | 'indigo'
+  | 'forest'
+  | 'slate';
 export type DayType = 'workday' | 'thursday' | 'friday' | 'holiday' | 'leave';
 
 export interface EnabledModules {
@@ -304,6 +314,7 @@ export interface MeasurementEntry {
 
 export interface AppSettings {
   onboarded: boolean;
+  tourDone?: boolean;
   profileName: string;
   tagline: string;
   age?: number;

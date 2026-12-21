@@ -372,38 +372,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </div>
         </div>
 
-        {/* Metro Fast Walk Prompt */}
-        {dayType === 'workday' && (
-          <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800/80 p-4 shadow-sm">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2">
-              <Footprints className="w-4 h-4 text-[#A50044]" />
-              <span>مسیر مترو را تند رفتی؟</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => store.updateDayLog(selectedDate, (l) => ({ ...l, metroWalkFast: true }))}
-                className={`py-2 rounded-xl text-xs font-semibold border transition ${
-                  dayLog.metroWalkFast === true
-                    ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                }`}
-              >
-                بله (۱۵–۲۰ دقیقه)
-              </button>
-              <button
-                onClick={() => store.updateDayLog(selectedDate, (l) => ({ ...l, metroWalkFast: false }))}
-                className={`py-2 rounded-xl text-xs font-semibold border transition ${
-                  dayLog.metroWalkFast === false
-                    ? 'bg-[#A50044] text-white border-[#A50044]'
-                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                }`}
-              >
-                نه (۳۰ دقیقه جبرانی)
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* Supplements Due Today */}
         {state.settings.enabledModules.supplements && dueDoses.length > 0 && (
         <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800/80 p-4 shadow-sm">

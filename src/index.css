@@ -1,20 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-barca-navy: #004D98;
-  --color-barca-navy-dark: #00356B;
-  --color-barca-garnet: #A50044;
-  --color-barca-garnet-dark: #7E0034;
-  --color-barca-gold: #EDBB00;
   --font-sans: "Vazirmatn", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 :root,
-[data-theme="blaugrana"] {
-  --brand-primary: #004D98;
-  --brand-primary-dark: #00356B;
-  --brand-secondary: #A50044;
-  --brand-secondary-dark: #7E0034;
+[data-theme="ocean"] {
+  --brand-primary: #1D4ED8;
+  --brand-primary-dark: #1E40AF;
+  --brand-secondary: #0284C7;
+  --brand-secondary-dark: #0369A1;
 }
 
 [data-theme="emerald"] {
@@ -24,11 +19,11 @@
   --brand-secondary-dark: #0F766E;
 }
 
-[data-theme="ocean"] {
-  --brand-primary: #1D4ED8;
-  --brand-primary-dark: #1E40AF;
-  --brand-secondary: #0284C7;
-  --brand-secondary-dark: #0369A1;
+[data-theme="blaugrana"] {
+  --brand-primary: #004D98;
+  --brand-primary-dark: #00356B;
+  --brand-secondary: #A50044;
+  --brand-secondary-dark: #7E0034;
 }
 
 [data-theme="violet"] {
@@ -38,18 +33,46 @@
   --brand-secondary-dark: #A21CAF;
 }
 
+[data-theme="rose"] {
+  --brand-primary: #BE123C;
+  --brand-primary-dark: #9F1239;
+  --brand-secondary: #F43F5E;
+  --brand-secondary-dark: #E11D48;
+}
+
+[data-theme="teal"] {
+  --brand-primary: #0F766E;
+  --brand-primary-dark: #115E59;
+  --brand-secondary: #0891B2;
+  --brand-secondary-dark: #0E7490;
+}
+
 [data-theme="amber"] {
   --brand-primary: #B45309;
   --brand-primary-dark: #92400E;
-  --brand-secondary: #DC2626;
-  --brand-secondary-dark: #B91C1C;
+  --brand-secondary: #EA580C;
+  --brand-secondary-dark: #C2410C;
+}
+
+[data-theme="indigo"] {
+  --brand-primary: #4338CA;
+  --brand-primary-dark: #3730A3;
+  --brand-secondary: #6366F1;
+  --brand-secondary-dark: #4F46E5;
+}
+
+[data-theme="forest"] {
+  --brand-primary: #15803D;
+  --brand-primary-dark: #166534;
+  --brand-secondary: #4D7C0F;
+  --brand-secondary-dark: #3F6212;
 }
 
 [data-theme="slate"] {
   --brand-primary: #334155;
   --brand-primary-dark: #1E293B;
-  --brand-secondary: #0F172A;
-  --brand-secondary-dark: #020617;
+  --brand-secondary: #475569;
+  --brand-secondary-dark: #334155;
 }
 
 .bg-brand-primary { background-color: var(--brand-primary); }

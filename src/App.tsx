@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, CheckCircle2, LayoutGrid, Plus, Trophy, Utensils } from 'lucide-react';
+import { Calendar, CheckCircle2, LayoutGrid, SlidersHorizontal, Trophy, Utensils } from 'lucide-react';
 import { useRoutineStore } from './store/useRoutineStore';
 import { getTodayIso } from './engine/jalali';
 import { TodayView } from './components/TodayView';
@@ -9,6 +9,7 @@ import { WeekView } from './components/WeekView';
 import { MoreView } from './components/MoreView';
 import { ChangeModal } from './components/ChangeModal';
 import { OnboardingModal } from './components/OnboardingModal';
+import { AppTourModal } from './components/AppTourModal';
 
 type NavTab = 'today' | 'calendar' | 'football' | 'week' | 'more';
 
@@ -60,7 +61,7 @@ export const App: React.FC = () => {
             onClick={() => openChangeModal('add')}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-brand-gradient text-white text-xs font-bold shadow-md hover:opacity-95 transition"
           >
-            <Plus className="w-4 h-4" />
+            <SlidersHorizontal className="w-4 h-4" />
             <span>تغییر در برنامه</span>
           </button>
 
@@ -170,8 +171,8 @@ export const App: React.FC = () => {
         onClick={() => openChangeModal('add')}
         className="lg:hidden fixed bottom-20 left-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-brand-gradient text-white text-xs font-bold shadow-lg active:scale-95 transition"
       >
-        <Plus className="w-4 h-4" />
-        <span>تغییر</span>
+        <SlidersHorizontal className="w-4 h-4" />
+        <span>تغییر در برنامه</span>
       </button>
 
       {/* Mobile Bottom Navigation Bar */}
@@ -209,8 +210,11 @@ export const App: React.FC = () => {
       )}
 
       {/* First-time Onboarding */}
-      {!store.state.settings.onboarded && !store.state.settings.profileName && (
-        <OnboardingModal store={store} />
+      {!store.state.settings.onboarded && <OnboardingModal store={store} />}
+
+      {/* 5-step Guided Tour right after onboarding (skippable) */}
+      {store.state.settings.onboarded && !store.state.settings.tourDone && (
+        <AppTourModal onDone={() => store.updateSettings({ tourDone: true })} />
       )}
     </div>
   );
