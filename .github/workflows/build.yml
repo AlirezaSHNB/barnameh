@@ -86,13 +86,16 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Compile & Sign Release APK (when keystore secrets are configured)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "No signing keystore configured; skipping signed release APK."
+            exit 0
+          fi
           echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
           cd android
           ./gradlew assembleRelease \
