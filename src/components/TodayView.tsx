@@ -25,6 +25,7 @@ import { fmt, fmtHours, nowHHMM, toDayMin, toMin } from '../engine/time';
 import { calculateWorkCycle, loggedHours } from '../engine/workHours';
 import { ProposalPicker } from './ProposalPicker';
 import { TimePicker } from './Pickers';
+import { t } from '../i18n';
 
 interface TodayViewProps {
   store: RoutineStore;
@@ -224,7 +225,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
           <div className="mt-4">
             <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-              <span>کارهای مهم امروز</span>
+              <span>{t(state.settings.language, 'importantTasks')}</span>
               <span className="font-semibold text-[#004D98] dark:text-blue-300">
                 {toPersianDigits(completedCount)} از {toPersianDigits(checkableBlocks.length)} ({toPersianDigits(progressPct)}٪)
               </span>
@@ -315,7 +316,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   <Droplets className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">آب امروز</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t(state.settings.language, 'waterToday')}</p>
                   <p className="text-base font-bold text-slate-900 dark:text-white">
                     {toPersianDigits(dayLog.waterLiters.toFixed(2))} / ۲.۵ لیتر
                   </p>
@@ -345,7 +346,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </div>
 
           <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800/80 p-4 shadow-sm">
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-2.5">ثبت سریع روزانه</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-2.5">{t(state.settings.language, 'quickDaily')}</p>
             <div className="grid grid-cols-3 gap-2">
               {state.settings.quickHabits.map((h) => {
                 const isDone =
@@ -486,12 +487,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
         {/* Daily Timeline */}
         <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800/80 p-4 sm:p-5 shadow-sm">
           <div className="flex items-center justify-between mb-3.5">
-            <h2 className="text-sm font-bold text-slate-800 dark:text-white">برنامه روز</h2>
+            <h2 className="text-sm font-bold text-slate-800 dark:text-white">{t(state.settings.language, 'daySchedule')}</h2>
             <button
               onClick={() => onOpenChangeModal('add')}
               className="text-xs font-semibold text-[#A50044] dark:text-rose-300 hover:underline"
             >
-              تغییر در برنامه
+              {t(state.settings.language, 'changePlan')}
             </button>
           </div>
 

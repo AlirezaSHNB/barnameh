@@ -47,6 +47,7 @@ import {
 } from '../engine/workHours';
 import { PersianDatePicker, TimePicker } from './Pickers';
 import { PersonalizeSettings } from './PersonalizeSettings';
+import { t } from '../i18n';
 
 interface MoreViewProps {
   store: RoutineStore;
@@ -251,14 +252,14 @@ export const MoreView: React.FC<MoreViewProps> = ({ store, selectedDate }) => {
       {/* Sub-navigation Pills (filtered by enabledModules) */}
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {[
-          ...(state.settings.enabledModules.shopping ? [{ id: 'shopping', label: 'خرید', icon: ShoppingBag }] : []),
-          ...(state.settings.enabledModules.diet ? [{ id: 'diet', label: 'برنامه غذایی', icon: UtensilsCrossed }] : []),
-          ...(state.settings.enabledModules.work ? [{ id: 'work', label: 'کار و مرخصی', icon: Briefcase }] : []),
-          ...(state.settings.enabledModules.reports ? [{ id: 'reports', label: 'گزارش و PDF', icon: BarChart3 }] : []),
+          ...(state.settings.enabledModules.shopping ? [{ id: 'shopping', label: t(state.settings.language, 'tabShopping'), icon: ShoppingBag }] : []),
+          ...(state.settings.enabledModules.diet ? [{ id: 'diet', label: t(state.settings.language, 'tabDiet'), icon: UtensilsCrossed }] : []),
+          ...(state.settings.enabledModules.work ? [{ id: 'work', label: t(state.settings.language, 'tabWork'), icon: Briefcase }] : []),
+          ...(state.settings.enabledModules.reports ? [{ id: 'reports', label: t(state.settings.language, 'tabReports'), icon: BarChart3 }] : []),
           ...(state.settings.enabledModules.health || state.settings.enabledModules.supplements
-            ? [{ id: 'health', label: 'سلامت و مکمل', icon: HeartPulse }]
+            ? [{ id: 'health', label: t(state.settings.language, 'tabHealth'), icon: HeartPulse }]
             : []),
-          { id: 'settings', label: 'شخصی‌سازی و تنظیمات', icon: Settings },
+          { id: 'settings', label: t(state.settings.language, 'tabSettings'), icon: Settings },
         ].map((t) => {
           const Icon = t.icon;
           return (

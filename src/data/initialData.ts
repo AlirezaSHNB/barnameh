@@ -52,6 +52,7 @@ export const INITIAL_STATE: AppState = {
   settings: {
     onboarded: false,
     tourDone: false,
+    language: 'fa',
     profileName: '',
     tagline: 'برنامه شخصی و آرامش روزانه',
     age: undefined,

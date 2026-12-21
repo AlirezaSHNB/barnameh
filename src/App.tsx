@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Calendar, CheckCircle2, LayoutGrid, SlidersHorizontal, Trophy, Utensils } from 'lucide-react';
 import { useRoutineStore } from './store/useRoutineStore';
 import { getTodayIso } from './engine/jalali';
+import { t } from './i18n';
 import { TodayView } from './components/TodayView';
 import { CalendarView } from './components/CalendarView';
 import { FootballView } from './components/FootballView';
@@ -28,7 +29,16 @@ export const App: React.FC = () => {
   const [changeModalOpen, setChangeModalOpen] = useState(false);
   const [changeInitialTab, setChangeInitialTab] = useState<'add' | 'remove' | 'leave'>('add');
 
+  const lang = store.state.settings.language ?? 'fa';
+  const isLtr = lang === 'en';
   const mods = store.state.settings.enabledModules;
+  const navLabels: Record<NavTab, string> = {
+    today: t(lang, 'navToday'),
+    calendar: t(lang, 'navCalendar'),
+    football: t(lang, 'navFootball'),
+    week: t(lang, 'navWeek'),
+    more: t(lang, 'navMore'),
+  };
   const visibleNav = NAV_ITEMS.filter((item) => {
     if (item.id === 'football' && !mods.football) return false;
     if (item.id === 'week' && !mods.diet) return false;
@@ -43,14 +53,18 @@ export const App: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0B1220] text-slate-900 dark:text-slate-100 lg:flex">
       {/* Desktop / Laptop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:right-0 bg-white dark:bg-[#121C2E] border-l border-slate-200/80 dark:border-slate-800 p-5 justify-between z-30">
+      <aside
+        className={`hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 ${
+          isLtr ? 'lg:left-0 border-r' : 'lg:right-0 border-l'
+        } bg-white dark:bg-[#121C2E] border-slate-200/80 dark:border-slate-800 p-5 justify-between z-30`}
+      >
         <div className="space-y-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-brand-gradient flex items-center justify-center text-white font-extrabold text-base shadow-sm">
-              ب
+              {isLtr ? 'B' : 'ب'}
             </div>
             <div>
-              <p className="text-base font-bold tracking-tight">برنامه</p>
+              <p className="text-base font-bold tracking-tight">{t(lang, 'appName')}</p>
               <p className="text-[11px] text-slate-400">
                 {store.state.settings.profileName} · {store.state.settings.tagline}
               </p>
@@ -62,7 +76,7 @@ export const App: React.FC = () => {
             className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-brand-gradient text-white text-xs font-bold shadow-md hover:opacity-95 transition"
           >
             <SlidersHorizontal className="w-4 h-4" />
-            <span>تغییر در برنامه</span>
+            <span>{t(lang, 'changePlan')}</span>
           </button>
 
           <nav className="space-y-1">
@@ -80,7 +94,7 @@ export const App: React.FC = () => {
                   }`}
                 >
                   <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
+                  <span>{navLabels[item.id]}</span>
                 </button>
               );
             })}
@@ -94,21 +108,21 @@ export const App: React.FC = () => {
           }}
           className="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
         >
-          بازگشت به امروز
+          {t(lang, 'backToToday')}
         </button>
       </aside>
 
       {/* Main Workspace Container */}
-      <div className="flex-1 lg:pr-64">
+      <div className={`flex-1 ${isLtr ? 'lg:pl-64' : 'lg:pr-64'}`}>
         {/* Mobile Top Bar */}
         <header className="lg:hidden sticky top-0 z-30 backdrop-blur-md bg-slate-50/85 dark:bg-[#0B1220]/85 border-b border-slate-200/60 dark:border-slate-800/70">
           <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-2xl bg-brand-gradient flex items-center justify-center text-white font-extrabold text-sm shadow-sm">
-                ب
+                {isLtr ? 'B' : 'ب'}
               </div>
               <div>
-                <span className="text-sm font-bold tracking-tight">برنامه</span>
+                <span className="text-sm font-bold tracking-tight">{t(lang, 'appName')}</span>
                 <span className="block text-[10px] text-slate-400">{store.state.settings.profileName}</span>
               </div>
             </div>
@@ -118,9 +132,9 @@ export const App: React.FC = () => {
                 setSelectedDate(getTodayIso());
                 setActiveTab('today');
               }}
-              className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-[#121C2E] border border-slate-200/80 dark:border-slate-800 text-[#004D98] dark:text-blue-300"
+              className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-[#121C2E] border border-slate-200/80 dark:border-slate-800 text-brand-primary"
             >
-              امروز
+              {t(lang, 'today')}
             </button>
           </div>
         </header>
@@ -166,13 +180,15 @@ export const App: React.FC = () => {
         </main>
       </div>
 
-      {/* Mobile Floating "تغییر" Action Button */}
+      {/* Mobile Floating Action Button */}
       <button
         onClick={() => openChangeModal('add')}
-        className="lg:hidden fixed bottom-20 left-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-brand-gradient text-white text-xs font-bold shadow-lg active:scale-95 transition"
+        className={`lg:hidden fixed bottom-20 ${
+          isLtr ? 'right-5' : 'left-5'
+        } z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-brand-gradient text-white text-xs font-bold shadow-lg active:scale-95 transition`}
       >
         <SlidersHorizontal className="w-4 h-4" />
-        <span>تغییر در برنامه</span>
+        <span>{t(lang, 'changePlan')}</span>
       </button>
 
       {/* Mobile Bottom Navigation Bar */}
@@ -192,7 +208,7 @@ export const App: React.FC = () => {
                 }`}
               >
                 <Icon className={`w-5 h-5 ${active ? 'stroke-[2.5]' : ''}`} />
-                <span className="text-[10px]">{item.label}</span>
+                <span className="text-[10px]">{navLabels[item.id]}</span>
               </button>
             );
           })}

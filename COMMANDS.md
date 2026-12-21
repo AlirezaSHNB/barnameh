@@ -69,7 +69,24 @@ git push
 
 ### ساخت نسخه جدید (Release) با لینک دانلود مستقیم APK
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
-> حدود ۳–۴ دقیقه بعد در بخش **Releases** گیت‌هاب، نسخه `v1.0.0` همراه با فایل آماده نصب `barnameh-debug.apk` منتشر می‌شود!
+> حدود ۳–۴ دقیقه بعد در بخش **Releases** گیت‌هاب، نسخه `v1.0.1` همراه با فایل آماده نصب `barnameh-debug.apk` منتشر می‌شود!
+
+---
+
+## ۵. فعال‌سازی APK امضاشده (Signed Release APK — اختیاری)
+
+اگر خواستی GitHub Actions نسخه امضاشده (`barnameh-release.apk`) هم بسازد:
+1. یک بار این دستور را روی سیستم بزن تا کلید امضا ساخته شود:
+   ```bash
+   keytool -genkey -v -keystore barnameh-release.keystore -alias barnameh -keyalg RSA -keysize 2048 -validity 10000
+   base64 -w 0 barnameh-release.keystore > keystore.b64
+   ```
+2. در گیت‌هاب برو به **Settings -> Secrets and variables -> Actions -> New repository secret** و این ۴ مورد را اضافه کن:
+   - `ANDROID_KEYSTORE_BASE64` (محتوای فایل `keystore.b64`)
+   - `ANDROID_KEYSTORE_PASSWORD` (رمزی که موقع ساخت گذاشتی)
+   - `ANDROID_KEY_ALIAS` (`barnameh`)
+   - `ANDROID_KEY_PASSWORD` (رمز کلید)
+3. فایل `barnameh-release.keystore` را جای امنی نگه دار و هیچ‌وقت در Git کامیت نکن! از push بعدی فایل `barnameh-release.apk` هم خودکار ساخته می‌شود.

@@ -26,6 +26,8 @@ import {
   sendTestNotification,
   syncLocalNotifications,
 } from '../engine/notifications';
+import { t } from '../i18n';
+import { TemplateEditor } from './TemplateEditor';
 
 interface PersonalizeSettingsProps {
   store: RoutineStore;
@@ -275,8 +277,19 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2">
+            <span>{t(s.language, 'languageLabel')}</span>
+            <select
+              value={s.language ?? 'fa'}
+              onChange={(e) => store.updateSettings({ language: e.target.value as 'fa' | 'en' })}
+              className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5"
+            >
+              <option value="fa">فارسی (RTL)</option>
+              <option value="en">English (LTR)</option>
+            </select>
+          </div>
+          <div className="flex items-center justify-between gap-2">
             <span>حالت روشن / تیره</span>
             <select
               value={s.themeMode}
@@ -288,7 +301,7 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
               <option value="dark">تیره</option>
             </select>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span>تقویم اصلی / فرعی</span>
             <select
               value={s.calendarMode}
@@ -303,6 +316,9 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 2.5 Visual Daily Template Editor & Saved Presets */}
+      <TemplateEditor store={store} />
 
       {/* 3. Modular Feature Toggles */}
       <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800 p-5 shadow-sm space-y-3">

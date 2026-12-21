@@ -81,7 +81,10 @@ export function useRoutineStore() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute('data-theme', state.settings.colorTheme || 'blaugrana');
+    const lang = state.settings.language ?? 'fa';
+    root.setAttribute('data-theme', state.settings.colorTheme || 'ocean');
+    root.setAttribute('lang', lang);
+    root.setAttribute('dir', lang === 'en' ? 'ltr' : 'rtl');
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
       const dark =
@@ -92,7 +95,7 @@ export function useRoutineStore() {
     apply();
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
-  }, [state.settings.themeMode, state.settings.colorTheme]);
+  }, [state.settings.themeMode, state.settings.colorTheme, state.settings.language]);
 
   const getLog = (prev: AppState, date: string): DayLog => prev.dayLogs[date] ?? makeEmptyDayLog(date);
 

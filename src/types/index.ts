@@ -1,4 +1,5 @@
 export type CalendarMode = 'jalali-primary' | 'gregorian-primary';
+export type Language = 'fa' | 'en';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type ColorTheme =
   | 'ocean'
@@ -52,6 +53,12 @@ export interface CustomTemplateBlock {
 export interface CustomProfileTemplates {
   workday?: CustomTemplateBlock[];
   offday?: CustomTemplateBlock[];
+}
+
+export interface SavedTemplatePreset {
+  id: string;
+  name: string;
+  templates: CustomProfileTemplates;
 }
 
 export type DietCategory = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'lateNight';
@@ -315,6 +322,7 @@ export interface MeasurementEntry {
 export interface AppSettings {
   onboarded: boolean;
   tourDone?: boolean;
+  language?: Language;
   profileName: string;
   tagline: string;
   age?: number;
@@ -327,6 +335,7 @@ export interface AppSettings {
   quickHabits: QuickHabitDef[];
   activityTypes: ActivityTypeDef[];
   customTemplates?: CustomProfileTemplates;
+  savedTemplatePresets?: SavedTemplatePreset[];
   monthlyTargetHours: number;
   defaultCheckIn: string;
   leaveMonthlyAllowance: number; // hours per month (20)
