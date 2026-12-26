@@ -353,6 +353,7 @@ export interface AppSettings {
   customTemplates?: CustomProfileTemplates;
   savedTemplatePresets?: SavedTemplatePreset[];
   monthlyTargetHours: number;
+  workCycleStartDay?: number; // 1 = 1st..end of Jalali month, 26 = 26th..25th, etc.
   defaultCheckIn: string;
   leaveMonthlyAllowance: number; // hours per month (20)
   leaveInitialBalance: number; // hours available at leaveStartIso

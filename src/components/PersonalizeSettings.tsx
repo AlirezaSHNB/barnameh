@@ -474,7 +474,26 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
         {s.enabledModules.work && (
           <div className="space-y-3 pb-3 border-b border-slate-100 dark:border-slate-800">
             <p className="font-bold">تنظیمات کار و مرخصی</p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="flex items-center justify-between gap-2">
+                <span>روز شروع دوره کاری ماه</span>
+                <select
+                  value={s.workCycleStartDay ?? 1}
+                  onChange={(e) => store.updateSettings({ workCycleStartDay: Number(e.target.value) })}
+                  className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5"
+                >
+                  <option value={1}>۱ ماه (یکم تا آخر ماه)</option>
+                  <option value={21}>۲۱ ماه قبل تا ۲۰ ماه جاری</option>
+                  <option value={26}>۲۶ ماه قبل تا ۲۵ ماه جاری</option>
+                  {Array.from({ length: 28 }, (_, i) => i + 1)
+                    .filter((d) => d !== 1 && d !== 21 && d !== 26)
+                    .map((d) => (
+                      <option key={d} value={d}>
+                        {toPersianDigits(d)} ماه قبل تا {toPersianDigits(d - 1)} ماه جاری
+                      </option>
+                    ))}
+                </select>
+              </label>
               <label className="flex items-center justify-between gap-2">
                 <span>ساعت کار ماهانه</span>
                 <input

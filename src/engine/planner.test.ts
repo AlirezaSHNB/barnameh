@@ -220,4 +220,20 @@ describe('Diet plan import & monthly shopping generation', () => {
     expect(wd?.start).toBe(9 * 60);
     expect(wd?.duration).toBe(8 * 60); // 09:00 -> 17:00
   });
+
+  it('supports configurable work cycle start day (1st-to-end vs 26th-to-25th)', () => {
+    const c1 = calculateWorkCycle('2026-12-26', {
+      ...INITIAL_STATE,
+      settings: { ...INITIAL_STATE.settings, workCycleStartDay: 1 },
+    });
+    expect(c1.range.startIso).toBe(jalaliToIso(1405, 10, 1));
+    expect(c1.range.endIso).toBe(jalaliToIso(1405, 10, 30));
+
+    const c26 = calculateWorkCycle('2026-12-26', {
+      ...INITIAL_STATE,
+      settings: { ...INITIAL_STATE.settings, workCycleStartDay: 26 },
+    });
+    expect(c26.range.startIso).toBe(jalaliToIso(1405, 9, 26));
+    expect(c26.range.endIso).toBe(jalaliToIso(1405, 10, 25));
+  });
 });

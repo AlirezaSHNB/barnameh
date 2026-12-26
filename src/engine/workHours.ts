@@ -1,5 +1,5 @@
 import type { AppState, Holiday, WorkLog } from '../types';
-import { addDaysIso, getPersianWeekdayIndex, getSaturdayOfWeek, getTodayIso, isoToJalali, jalaliToIso, JALALI_MONTHS, toPersianDigits } from './jalali';
+import { addDaysIso, getPersianWeekdayIndex, getSaturdayOfWeek, getTodayIso, isoToJalali, jalaliMonthLength, jalaliToIso, JALALI_MONTHS, toPersianDigits } from './jalali';
 import { ceil5, fmt, toMin } from './time';
 
 export interface CycleRange {
@@ -10,12 +10,29 @@ export interface CycleRange {
   label: string;
 }
 
-/** Work month = 26th of previous Jalali month .. 25th of this Jalali month. */
-export function getWorkCycleRange(iso: string): CycleRange {
+/**
+ * Computes the work-month range for a Jalali date.
+ * - startDay = 1 -> 1st .. end of the same Jalali month
+ * - startDay = 26 (or 2..28) -> startDay of previous month .. (startDay - 1) of this month
+ */
+export function getWorkCycleRange(iso: string, startDay = 1): CycleRange {
   const { jy, jm, jd } = isoToJalali(iso);
+  const clampedStart = Math.max(1, Math.min(28, Math.round(startDay)));
+
+  if (clampedStart === 1) {
+    const endDay = jalaliMonthLength(jy, jm);
+    return {
+      cycleYear: jy,
+      cycleMonth: jm,
+      startIso: jalaliToIso(jy, jm, 1),
+      endIso: jalaliToIso(jy, jm, endDay),
+      label: `${JALALI_MONTHS[jm - 1]} ${toPersianDigits(jy)}`,
+    };
+  }
+
   let cycleYear = jy;
   let cycleMonth = jm;
-  if (jd >= 26) {
+  if (jd >= clampedStart) {
     if (jm === 12) {
       cycleYear = jy + 1;
       cycleMonth = 1;
@@ -23,11 +40,12 @@ export function getWorkCycleRange(iso: string): CycleRange {
   }
   const prevYear = cycleMonth === 1 ? cycleYear - 1 : cycleYear;
   const prevMonth = cycleMonth === 1 ? 12 : cycleMonth - 1;
+  const prevStart = Math.min(clampedStart, jalaliMonthLength(prevYear, prevMonth));
   return {
     cycleYear,
     cycleMonth,
-    startIso: jalaliToIso(prevYear, prevMonth, 26),
-    endIso: jalaliToIso(cycleYear, cycleMonth, 25),
+    startIso: jalaliToIso(prevYear, prevMonth, prevStart),
+    endIso: jalaliToIso(cycleYear, cycleMonth, clampedStart - 1),
     label: `${JALALI_MONTHS[cycleMonth - 1]} ${toPersianDigits(cycleYear)}`,
   };
 }
@@ -95,7 +113,7 @@ export function calculateWorkCycle(
   state: Pick<AppState, 'holidays' | 'workLogs' | 'settings' | 'weeklyWorkPlans' | 'workScheduleRanges'>,
   todayIso: string = getTodayIso()
 ): WorkCycleSummary {
-  const range = getWorkCycleRange(referenceIso);
+  const range = getWorkCycleRange(referenceIso, state.settings.workCycleStartDay ?? 1);
   const { holidays, workLogs, settings } = state;
   const target = settings.monthlyTargetHours;
 
@@ -190,10 +208,15 @@ export function calculateLeaveBalance(
   todayIso: string = getTodayIso()
 ): LeaveBalance {
   const { settings, workLogs } = state;
-  const first = getWorkCycleRange(settings.leaveStartIso);
-  const current = getWorkCycleRange(todayIso);
+  const startDay = settings.workCycleStartDay ?? 1;
+  const first = getWorkCycleRange(settings.leaveStartIso, startDay);
+  const current = getWorkCycleRange(todayIso, startDay);
   let cycles = 0;
-  for (let c = first; c.startIso <= current.startIso; c = getWorkCycleRange(addDaysIso(c.endIso, 1))) {
+  for (
+    let c = first;
+    c.startIso <= current.startIso;
+    c = getWorkCycleRange(addDaysIso(c.endIso, 1), startDay)
+  ) {
     cycles++;
     if (cycles > 240) break;
   }

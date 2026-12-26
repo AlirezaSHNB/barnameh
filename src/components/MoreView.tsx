@@ -85,9 +85,10 @@ export const MoreView: React.FC<MoreViewProps> = ({ store, selectedDate }) => {
   const [newSupStock, setNewSupStock] = useState(30);
 
   // Work cycle selector (switchable across months!)
+  const cycleStartDay = state.settings.workCycleStartDay ?? 1;
   const [workRefIso, setWorkRefIso] = useState(selectedDate);
   const [rangeStart, setRangeStart] = useState(selectedDate);
-  const [rangeEnd, setRangeEnd] = useState(() => getWorkCycleRange(selectedDate).endIso);
+  const [rangeEnd, setRangeEnd] = useState(() => getWorkCycleRange(selectedDate, cycleStartDay).endIso);
   const [rangeIn, setRangeIn] = useState('');
   const [rangeOut, setRangeOut] = useState('17:00');
   const [newHolDate, setNewHolDate] = useState(selectedDate);
@@ -127,7 +128,7 @@ export const MoreView: React.FC<MoreViewProps> = ({ store, selectedDate }) => {
   const leaveBal = calculateLeaveBalance(state, workRefIso);
 
   const shiftWorkCycle = (delta: number) => {
-    const r = getWorkCycleRange(workRefIso);
+    const r = getWorkCycleRange(workRefIso, cycleStartDay);
     let m = r.cycleMonth + delta;
     let y = r.cycleYear;
     if (m > 12) {
@@ -701,7 +702,11 @@ export const MoreView: React.FC<MoreViewProps> = ({ store, selectedDate }) => {
                 </button>
                 <div className="text-center min-w-[130px]">
                   <h3 className="text-sm font-bold">دوره {workCycle.range.label}</h3>
-                  <p className="text-[10px] text-slate-400">۲۶ ماه قبل تا ۲۵ ماه جاری</p>
+                  <p className="text-[10px] text-slate-400">
+                    {cycleStartDay === 1
+                      ? 'یکم تا پایان ماه'
+                      : `${toPersianDigits(cycleStartDay)} ماه قبل تا ${toPersianDigits(cycleStartDay - 1)} ماه جاری`}
+                  </p>
                 </div>
                 <button onClick={() => shiftWorkCycle(1)} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
                   <ChevronLeft className="w-4 h-4" />
