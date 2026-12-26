@@ -16,6 +16,7 @@ import type {
   Supplement,
   WeeklyWorkSchedule,
   WorkLog,
+  WorkScheduleRange,
 } from '../types';
 import { INITIAL_STATE } from '../data/initialData';
 import { addDaysIso, getTodayIso } from '../engine/jalali';
@@ -32,11 +33,19 @@ function loadState(): AppState {
     const merged: AppState = {
       ...INITIAL_STATE,
       ...parsed,
-      settings: { ...INITIAL_STATE.settings, ...(parsed.settings ?? {}) },
+      settings: {
+        ...INITIAL_STATE.settings,
+        ...(parsed.settings ?? {}),
+        enabledModules: {
+          ...INITIAL_STATE.settings.enabledModules,
+          ...(parsed.settings?.enabledModules ?? {}),
+        },
+      },
       dietPlan: parsed.dietPlan !== undefined ? parsed.dietPlan : INITIAL_STATE.dietPlan,
       pendingDietPlan: parsed.pendingDietPlan ?? null,
       archivedDietPlans: parsed.archivedDietPlans ?? [],
       weeklyWorkPlans: parsed.weeklyWorkPlans ?? {},
+      workScheduleRanges: parsed.workScheduleRanges ?? [],
       closedCycles: parsed.closedCycles ?? {},
     };
     // Auto-activate pendingDietPlan once its effectiveFrom date arrives
@@ -256,6 +265,23 @@ export function useRoutineStore() {
         },
       };
     });
+  };
+
+  const addWorkScheduleRange = (range: Omit<WorkScheduleRange, 'id'>) => {
+    setState((prev) => ({
+      ...prev,
+      workScheduleRanges: [
+        ...(prev.workScheduleRanges ?? []),
+        { ...range, id: `wr-${Date.now()}` },
+      ],
+    }));
+  };
+
+  const deleteWorkScheduleRange = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      workScheduleRanges: (prev.workScheduleRanges ?? []).filter((r) => r.id !== id),
+    }));
   };
 
   const updateMealSelection = (date: string, patch: Partial<MealSelection>) => {
@@ -585,6 +611,8 @@ export function useRoutineStore() {
     removeDayChange,
     updateWorkLog,
     updateWeeklyWorkPlan,
+    addWorkScheduleRange,
+    deleteWorkScheduleRange,
     updateMealSelection,
     addFootballMatches,
     updateFootballMatch,

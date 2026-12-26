@@ -8,6 +8,7 @@ import {
   parseProfileImport,
   type ImportedProfile,
 } from '../engine/profileImport';
+import { AI_DIET_PROMPT, parseDietImport, type ImportedDietBundle } from '../engine/dietImport';
 import { getTodayIso, toPersianDigits } from '../engine/jalali';
 
 interface OnboardingModalProps {
@@ -25,7 +26,7 @@ const MODULE_LABELS: { key: keyof EnabledModules; label: string }[] = [
 ];
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
-  const [step, setStep] = useState<'profile' | 'ai'>('profile');
+  const [step, setStep] = useState<'profile' | 'ai' | 'diet'>('profile');
 
   // Step 1: Personal profile
   const [name, setName] = useState('');
@@ -50,6 +51,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
   const [aiJson, setAiJson] = useState('');
   const [aiError, setAiError] = useState('');
   const [aiPreview, setAiPreview] = useState<ImportedProfile | null>(null);
+
+  // Step 3: Optional Diet Plan Import (skippable)
+  const [copiedDiet, setCopiedDiet] = useState(false);
+  const [dietJson, setDietJson] = useState('');
+  const [dietError, setDietError] = useState('');
+  const [dietPreview, setDietPreview] = useState<ImportedDietBundle | null>(null);
 
   const saveStep1AndContinue = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,7 +90,47 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
     setStep('ai');
   };
 
+  const goToDietOrFinish = () => {
+    if (modules.diet) setStep('diet');
+    else store.updateSettings({ onboarded: true });
+  };
+
   const finishWithGeneral = () => {
+    goToDietOrFinish();
+  };
+
+  const handleParseDiet = () => {
+    setDietError('');
+    try {
+      setDietPreview(parseDietImport(dietJson, getTodayIso()));
+    } catch (err) {
+      setDietPreview(null);
+      setDietError(err instanceof Error ? err.message : 'فرمت JSON معتبر نیست.');
+    }
+  };
+
+  const handleDietFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const txt = String(r.result ?? '');
+      setDietJson(txt);
+      try {
+        setDietPreview(parseDietImport(txt, getTodayIso()));
+        setDietError('');
+      } catch (err) {
+        setDietPreview(null);
+        setDietError(err instanceof Error ? err.message : 'فایل معتبر نیست.');
+      }
+    };
+    r.readAsText(f);
+  };
+
+  const applyDietAndFinish = () => {
+    if (dietPreview) {
+      store.importDietBundle(dietPreview.plan, dietPreview.supplements, dietPreview.foodShopping);
+    }
     store.updateSettings({ onboarded: true });
   };
 
@@ -122,7 +169,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
         profileName: aiPreview.profileName || name.trim(),
       });
     }
-    store.updateSettings({ onboarded: true });
+    goToDietOrFinish();
   };
 
   const handleImportBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -276,7 +323,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
             </label>
           </div>
         </form>
-      ) : (
+      ) : step === 'ai' ? (
         <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
           <div>
             <p className="text-[11px] font-semibold text-brand-primary">قدم ۲ از ۲ · شخصی‌سازی هوشمند</p>
@@ -370,6 +417,104 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
               className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
             >
               فعلاً با برنامه عمومی شروع کن (بعداً تنظیم می‌کنم)
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 my-auto">
+          <div>
+            <p className="text-[11px] font-semibold text-brand-secondary">قدم ۳ از ۳ · برنامه غذایی (اختیاری)</p>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+              برنامه غذایی و مکمل‌هایت را اضافه کن
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              اگر رژیم غذایی داری، فایلش را همراه پرامپت زیر به هوش مصنوعی بده و خروجی JSON را اینجا پیست کن تا وعده‌ها، مکمل‌ها و لیست خرید ماهانه‌ات آماده شود. اگر نداری، راحت رد کن!
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">پرامپت آماده رژیم غذایی:</span>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(AI_DIET_PROMPT);
+                  setCopiedDiet(true);
+                  setTimeout(() => setCopiedDiet(false), 2000);
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand-primary text-white text-xs font-semibold"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                {copiedDiet ? 'کپی شد!' : 'کپی پرامپت رژیم'}
+              </button>
+            </div>
+            <pre
+              dir="ltr"
+              className="max-h-24 overflow-y-auto rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-[11px] text-slate-600 dark:text-slate-300 whitespace-pre-wrap"
+            >
+              {AI_DIET_PROMPT}
+            </pre>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">خروجی JSON رژیم:</span>
+              <label className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold cursor-pointer">
+                <FileUp className="w-3.5 h-3.5" />
+                آپلود فایل
+                <input type="file" accept=".json,.txt,application/json,text/plain" onChange={handleDietFile} className="hidden" />
+              </label>
+            </div>
+            <textarea
+              rows={4}
+              dir="ltr"
+              value={dietJson}
+              onChange={(e) => setDietJson(e.target.value)}
+              placeholder='{ "title": "...", "meals": { ... }, "supplements": [...], "monthlyShopping": [...] }'
+              className="w-full rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 text-xs font-mono"
+            />
+            {dietError && <p className="text-xs text-rose-600">{dietError}</p>}
+            {dietJson.trim() && !dietPreview && (
+              <button
+                type="button"
+                onClick={handleParseDiet}
+                className="px-4 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold"
+              >
+                بررسی و پیش‌نمایش رژیم
+              </button>
+            )}
+          </div>
+
+          {dietPreview && (
+            <div className="rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-3.5 text-xs space-y-2">
+              <p className="font-bold text-emerald-900 dark:text-emerald-200">
+                {dietPreview.plan.title} · {toPersianDigits(dietPreview.supplements.length)} مکمل ·{' '}
+                {toPersianDigits(dietPreview.foodShopping.length)} قلم خرید ماهانه
+              </p>
+              <button
+                type="button"
+                onClick={applyDietAndFinish}
+                className="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold"
+              >
+                ثبت رژیم و ورود به اپ
+              </button>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setStep('ai')}
+              className="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            >
+              بازگشت
+            </button>
+            <button
+              type="button"
+              onClick={() => store.updateSettings({ onboarded: true })}
+              className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
+            >
+              رد کردن (بعداً اضافه می‌کنم)
             </button>
           </div>
         </div>

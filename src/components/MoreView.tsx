@@ -86,6 +86,10 @@ export const MoreView: React.FC<MoreViewProps> = ({ store, selectedDate }) => {
 
   // Work cycle selector (switchable across months!)
   const [workRefIso, setWorkRefIso] = useState(selectedDate);
+  const [rangeStart, setRangeStart] = useState(selectedDate);
+  const [rangeEnd, setRangeEnd] = useState(() => getWorkCycleRange(selectedDate).endIso);
+  const [rangeIn, setRangeIn] = useState('');
+  const [rangeOut, setRangeOut] = useState('17:00');
   const [newHolDate, setNewHolDate] = useState(selectedDate);
   const [newHolTitle, setNewHolTitle] = useState('تعطیلی آلودگی هوا');
 
@@ -761,6 +765,79 @@ export const MoreView: React.FC<MoreViewProps> = ({ store, selectedDate }) => {
                   {toPersianDigits(fmtHours(leaveBal.balance))} س
                 </p>
               </div>
+            </div>
+
+            {/* Date-Range Work Schedule (e.g. Exit 17:00 until 25th of month) */}
+            <div className="rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800 p-4 space-y-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="font-bold text-slate-800 dark:text-white">
+                    تنظیم ساعت ورود/خروج برای یک بازه (مثلاً تا ۲۵ این ماه)
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    همه روزهای کاری در این بازه خودکار با این ساعت برنامه‌ریزی می‌شوند.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRangeStart(getTodayIso());
+                    setRangeEnd(workCycle.range.endIso);
+                  }}
+                  className="px-2.5 py-1 rounded-xl bg-brand-primary/10 text-brand-primary font-semibold"
+                >
+                  تا پایان این دوره ({formatDualDate(workCycle.range.endIso, state.settings.calendarMode).primary})
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 items-end">
+                <PersianDatePicker compact label="از تاریخ" value={rangeStart} onChange={setRangeStart} mode={state.settings.calendarMode} />
+                <PersianDatePicker compact label="تا تاریخ" value={rangeEnd} onChange={setRangeEnd} mode={state.settings.calendarMode} />
+                <TimePicker compact allowClear label="ورود (اختیاری)" value={rangeIn} onChange={setRangeIn} placeholder="پیش‌فرض" presets={['08:30', '09:00', '09:15']} />
+                <TimePicker compact allowClear label="خروج" value={rangeOut} onChange={setRangeOut} placeholder="۱۷:۰۰" presets={['17:00', '17:30', '18:00', '18:15']} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!rangeIn && !rangeOut) return;
+                    store.addWorkScheduleRange({
+                      startIso: rangeStart,
+                      endIso: rangeEnd,
+                      checkIn: rangeIn || undefined,
+                      checkOut: rangeOut || undefined,
+                    });
+                  }}
+                  className="py-2 rounded-xl bg-brand-primary text-white font-bold"
+                >
+                  اعمال روی بازه
+                </button>
+              </div>
+
+              {(state.workScheduleRanges ?? []).length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {(state.workScheduleRanges ?? []).map((r) => (
+                    <span
+                      key={r.id}
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#121C2E] border border-slate-200 dark:border-slate-700 text-[11px]"
+                    >
+                      <span>
+                        {formatDualDate(r.startIso, state.settings.calendarMode).primary} تا{' '}
+                        {formatDualDate(r.endIso, state.settings.calendarMode).primary}:
+                      </span>
+                      <strong className="text-brand-primary">
+                        {r.checkIn ? `ورود ${toPersianDigits(r.checkIn)} ` : ''}
+                        {r.checkOut ? `خروج ${toPersianDigits(r.checkOut)}` : ''}
+                      </strong>
+                      <button
+                        type="button"
+                        onClick={() => store.deleteWorkScheduleRange(r.id)}
+                        className="text-slate-400 hover:text-rose-500"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="overflow-x-auto">

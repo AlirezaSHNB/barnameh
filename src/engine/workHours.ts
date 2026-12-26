@@ -66,22 +66,33 @@ export interface WorkCycleSummary {
 
 export function getWeeklyPlannedTimes(
   iso: string,
-  state: Pick<AppState, 'weeklyWorkPlans'>
+  state: Pick<AppState, 'weeklyWorkPlans' | 'workScheduleRanges'>
 ): { checkIn?: string; checkOut?: string } {
+  // Check date-range schedules first (most recently added wins), then weekly plan
+  const ranges = state.workScheduleRanges ?? [];
+  let rangeIn: string | undefined;
+  let rangeOut: string | undefined;
+  for (const r of ranges) {
+    if (iso >= r.startIso && iso <= r.endIso) {
+      if (r.checkIn) rangeIn = r.checkIn;
+      if (r.checkOut) rangeOut = r.checkOut;
+    }
+  }
+
   const weekStart = getSaturdayOfWeek(iso);
   const plan = state.weeklyWorkPlans?.[weekStart];
-  if (!plan) return {};
   const wd = getPersianWeekdayIndex(iso); // 0=Sat..4=Wed
-  const dayOv = plan.dayOverrides?.[wd];
+  const dayOv = plan?.dayOverrides?.[wd];
+
   return {
-    checkIn: dayOv?.checkIn || plan.defaultCheckIn,
-    checkOut: dayOv?.checkOut || plan.defaultCheckOut,
+    checkIn: dayOv?.checkIn || plan?.defaultCheckIn || rangeIn,
+    checkOut: dayOv?.checkOut || plan?.defaultCheckOut || rangeOut,
   };
 }
 
 export function calculateWorkCycle(
   referenceIso: string,
-  state: Pick<AppState, 'holidays' | 'workLogs' | 'settings' | 'weeklyWorkPlans'>,
+  state: Pick<AppState, 'holidays' | 'workLogs' | 'settings' | 'weeklyWorkPlans' | 'workScheduleRanges'>,
   todayIso: string = getTodayIso()
 ): WorkCycleSummary {
   const range = getWorkCycleRange(referenceIso);

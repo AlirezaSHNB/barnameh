@@ -203,4 +203,21 @@ describe('Diet plan import & monthly shopping generation', () => {
     expect(sunWork?.start).toBe(8 * 60 + 30);
     expect(sunWork?.duration).toBe(10 * 60 + 30); // 08:30 -> 19:00
   });
+
+  it('applies date-range exit time (e.g. 17:00 until 25th of month)', () => {
+    const state = {
+      ...INITIAL_STATE,
+      workScheduleRanges: [
+        {
+          id: 'r1',
+          startIso: '2026-12-26',
+          endIso: '2027-01-15',
+          checkOut: '17:00',
+        },
+      ],
+    };
+    const wd = buildTemplate('2026-12-28', state).blocks.find((b) => b.role === 'work');
+    expect(wd?.start).toBe(9 * 60);
+    expect(wd?.duration).toBe(8 * 60); // 09:00 -> 17:00
+  });
 });

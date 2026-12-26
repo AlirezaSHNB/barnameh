@@ -153,6 +153,15 @@ export interface WeeklyWorkSchedule {
   dayOverrides?: Record<number, { checkIn?: string; checkOut?: string }>; // 0=Sat..4=Wed
 }
 
+export interface WorkScheduleRange {
+  id: string;
+  startIso: string;
+  endIso: string;
+  checkIn?: string;
+  checkOut?: string;
+  label?: string;
+}
+
 export interface MealSelection {
   breakfastId?: string;
   lunchNote?: string;
@@ -367,6 +376,7 @@ export interface AppState {
   footballMatches: FootballMatch[];
   workLogs: Record<string, WorkLog>;
   weeklyWorkPlans?: Record<string, WeeklyWorkSchedule>;
+  workScheduleRanges?: WorkScheduleRange[];
   closedCycles: Record<string, ClosedCycle>;
   mealPlans: Record<string, MealSelection>;
   dayLogs: Record<string, DayLog>;
