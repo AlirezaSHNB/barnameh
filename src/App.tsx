@@ -41,7 +41,7 @@ export const App: React.FC = () => {
   };
   const visibleNav = NAV_ITEMS.filter((item) => {
     if (item.id === 'football' && !mods.football) return false;
-    if (item.id === 'week' && !mods.diet) return false;
+    if (item.id === 'week' && !mods.diet && !mods.work) return false;
     return true;
   });
 
@@ -192,8 +192,8 @@ export const App: React.FC = () => {
       </button>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#121C2E]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 safe-bottom">
-        <div className="max-w-2xl mx-auto flex h-16">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-xl border-t border-slate-200/70 dark:border-slate-800/80 safe-bottom">
+        <div className="max-w-2xl mx-auto flex h-16 px-2 items-center">
           {visibleNav.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -201,9 +201,9 @@ export const App: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex-1 flex flex-col items-center justify-center gap-1 transition ${
+                className={`relative flex-1 flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition ${
                   active
-                    ? 'text-[#004D98] dark:text-blue-300 font-bold'
+                    ? 'text-brand-primary font-bold bg-slate-100/90 dark:bg-slate-800/70'
                     : 'text-slate-400 dark:text-slate-500'
                 }`}
               >

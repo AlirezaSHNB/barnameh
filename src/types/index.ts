@@ -146,6 +146,13 @@ export interface WorkLog {
   leavePosition?: 'full' | 'start' | 'end';
 }
 
+export interface WeeklyWorkSchedule {
+  weekStartIso: string; // Saturday ISO of that week
+  defaultCheckIn?: string; // HH:MM
+  defaultCheckOut?: string; // HH:MM
+  dayOverrides?: Record<number, { checkIn?: string; checkOut?: string }>; // 0=Sat..4=Wed
+}
+
 export interface MealSelection {
   breakfastId?: string;
   lunchNote?: string;
@@ -359,6 +366,7 @@ export interface AppState {
   holidays: Holiday[];
   footballMatches: FootballMatch[];
   workLogs: Record<string, WorkLog>;
+  weeklyWorkPlans?: Record<string, WeeklyWorkSchedule>;
   closedCycles: Record<string, ClosedCycle>;
   mealPlans: Record<string, MealSelection>;
   dayLogs: Record<string, DayLog>;

@@ -2,7 +2,7 @@ import type { AppState, DayType, DietItem, MealSlot, PlanBlock, TemplateParams }
 import { addDaysIso, getPersianWeekdayIndex, toPersianDigits } from './jalali';
 import { supplementNamesForSlot } from './supplements';
 import { round5, round15, toDayMin, toMin } from './time';
-import { calculateWorkCycle } from './workHours';
+import { calculateWorkCycle, getWeeklyPlannedTimes } from './workHours';
 
 export function getDayType(iso: string, state: Pick<AppState, 'holidays' | 'workLogs'>): DayType {
   const wd = getPersianWeekdayIndex(iso);
@@ -105,11 +105,14 @@ export function buildTemplate(iso: string, state: AppState, params: TemplatePara
   // General Workday / Regular Day (Saturday - Wednesday)
   const work = calculateWorkCycle(iso, state);
   const wl = state.workLogs[iso];
+  const weekly = getWeeklyPlannedTimes(iso, state);
   const shift = params.checkInShift ?? (wl?.leavePosition === 'start' ? (wl.leaveHours ?? 0) * 60 : 0);
-  const plannedIn = toMin(state.settings.defaultCheckIn) + shift;
+  const plannedIn = toMin(weekly.checkIn ?? state.settings.defaultCheckIn) + shift;
   const checkIn = wl?.checkIn ? toMin(wl.checkIn) : plannedIn;
   const suggested = toMin(work.suggestedExit(iso));
-  const exit = round5(toMin(params.exitTime ?? wl?.checkOut ?? wl?.plannedExit ?? work.suggestedExit(iso)));
+  const exit = round5(
+    toMin(params.exitTime ?? wl?.checkOut ?? wl?.plannedExit ?? weekly.checkOut ?? work.suggestedExit(iso))
+  );
   const delay = exit - suggested;
 
   const wake = round5(Math.max(6 * 60, plannedIn - 90));

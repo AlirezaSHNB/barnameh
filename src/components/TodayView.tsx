@@ -91,6 +91,18 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const progressPct =
     checkableBlocks.length > 0 ? Math.round((completedCount / checkableBlocks.length) * 100) : 0;
 
+  // Compute live "Now / Next" block for today
+  const nowObj = new Date();
+  const nowMins = nowObj.getHours() * 60 + nowObj.getMinutes();
+  const currentBlock = blocks.find(
+    (b) => b.start <= nowMins && nowMins < b.start + Math.max(b.duration, 25)
+  );
+  const nextBlock =
+    currentBlock ?? blocks.find((b) => b.start > nowMins) ?? blocks[blocks.length - 1];
+  const ringRadius = 26;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringDashOffset = ringCircumference * (1 - progressPct / 100);
+
   // Due supplement doses today
   const dueDoses: { supId: string; name: string; slot: MealSlot; low: boolean }[] = [];
   for (const sup of state.supplements) {
@@ -186,55 +198,89 @@ export const TodayView: React.FC<TodayViewProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pb-28 lg:pb-10 items-start">
       {/* Side Column on Desktop (Controls & Trackers) */}
       <div className="lg:col-span-5 space-y-4">
-        {/* Top Date Header Card */}
-        <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800/80 p-5 shadow-sm">
+        {/* Signature Hero Card with Circular Progress Ring & Now/Next Spotlight */}
+        <div className="hero-card-mesh rounded-3xl text-white p-5 shadow-lg shadow-slate-900/10 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <button
               onClick={() => onSelectDate(addDaysIso(selectedDate, -1))}
-              className="p-2 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition"
+              className="p-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white transition"
               aria-label="روز قبل"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
 
-            <div className="text-center">
+            <div className="text-center flex-1">
               <div className="flex items-center justify-center gap-2 mb-1">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  {dual.weekday}
-                </span>
-                <span
-                  className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${DAY_TYPE_LABELS[dayType].tone}`}
-                >
+                <span className="text-[11px] font-medium text-white/80">{dual.weekday}</span>
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-xs text-white">
                   {DAY_TYPE_LABELS[dayType].label}
                 </span>
               </div>
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                {dual.primary}
-              </h1>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{dual.secondary}</p>
+              <h1 className="text-xl font-extrabold tracking-tight">{dual.primary}</h1>
+              <p className="text-[11px] text-white/70 mt-0.5">{dual.secondary}</p>
             </div>
 
             <button
               onClick={() => onSelectDate(addDaysIso(selectedDate, 1))}
-              className="p-2 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition"
+              className="p-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white transition"
               aria-label="روز بعد"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="mt-4">
-            <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-              <span>{t(state.settings.language, 'importantTasks')}</span>
-              <span className="font-semibold text-[#004D98] dark:text-blue-300">
-                {toPersianDigits(completedCount)} از {toPersianDigits(checkableBlocks.length)} ({toPersianDigits(progressPct)}٪)
-              </span>
+          {/* Ring + Now/Next Spotlight */}
+          <div className="flex items-center gap-4 rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 border border-white/15">
+            <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+              <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                <circle
+                  cx="32"
+                  cy="32"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.2)"
+                  strokeWidth="5"
+                />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringDashOffset}
+                  className="transition-all duration-500"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-xs font-extrabold leading-none">
+                  {toPersianDigits(progressPct)}٪
+                </span>
+                <span className="text-[9px] text-white/75 mt-0.5">
+                  {toPersianDigits(completedCount)}/{toPersianDigits(checkableBlocks.length)}
+                </span>
+              </div>
             </div>
-            <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-l from-[#A50044] to-[#004D98] transition-all duration-300"
-                style={{ width: `${progressPct}%` }}
-              />
+
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
+                <span className="text-[10px] font-bold uppercase tracking-wide text-white/80">
+                  {currentBlock ? 'الان در برنامه' : 'برنامه بعدی'}
+                </span>
+              </div>
+              {nextBlock ? (
+                <>
+                  <p className="text-sm font-bold truncate">{nextBlock.title}</p>
+                  <p className="text-[11px] text-white/75 tabular-nums">
+                    {nextBlock.timeLabel ?? toPersianDigits(fmt(nextBlock.start))}
+                  </p>
+                </>
+              ) : (
+                <p className="text-xs text-white/80">روزت کاملاً آزاد است</p>
+              )}
             </div>
           </div>
         </div>
@@ -337,11 +383,28 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 </button>
               </div>
             </div>
-            <div className="mt-3 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#004D98] transition-all"
-                style={{ width: `${Math.min(100, (dayLog.waterLiters / 2.5) * 100)}%` }}
-              />
+            <div className="mt-3 flex items-center gap-1">
+              {Array.from({ length: 10 }, (_, idx) => {
+                const filled = dayLog.waterLiters >= (idx + 1) * 0.25;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() =>
+                      store.updateDayLog(selectedDate, (l) => ({
+                        ...l,
+                        waterLiters: (idx + 1) * 0.25,
+                      }))
+                    }
+                    className={`flex-1 h-2.5 rounded-full transition-all ${
+                      filled
+                        ? 'bg-brand-primary scale-y-110'
+                        : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    }`}
+                    title={`${toPersianDigits(((idx + 1) * 0.25).toFixed(2))} لیتر`}
+                  />
+                );
+              })}
             </div>
           </div>
 
@@ -496,12 +559,13 @@ export const TodayView: React.FC<TodayViewProps> = ({
             </button>
           </div>
 
-          <div className="space-y-2">
+          <div className="timeline-rail space-y-2">
             {display.map((block) => {
               const isInfo = block.role === 'info';
               const checkable = !isInfo && isCheckableBlock(block);
               const done = checkable && dayLog.completedTaskIds.includes(block.id);
               const isFootball = block.category === 'football';
+              const isNow = currentBlock?.id === block.id;
               const timeStr =
                 block.timeLabel ??
                 (block.duration >= 30
@@ -512,31 +576,37 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 <div
                   key={block.id}
                   onClick={() => checkable && store.toggleTask(selectedDate, block.id)}
-                  className={`group flex items-start gap-3 p-3 rounded-2xl border transition ${
+                  className={`relative group flex items-start gap-3 p-3 rounded-2xl border transition ${
                     isInfo
                       ? 'border-dashed border-[#A50044]/40 bg-[#A50044]/5 cursor-default'
+                      : isNow
+                      ? 'bg-brand-primary/8 dark:bg-brand-primary/15 border-brand-primary/40 shadow-xs'
                       : isFootball
                       ? `bg-gradient-to-l from-[#A50044]/10 to-[#004D98]/10 border-[#A50044]/30 ${checkable ? 'cursor-pointer' : ''}`
                       : done
                       ? 'bg-slate-50/60 dark:bg-slate-800/30 border-transparent opacity-60 cursor-pointer'
                       : checkable
-                      ? 'bg-slate-50/40 dark:bg-slate-900/30 border-slate-200/70 dark:border-slate-800 hover:border-[#004D98]/40 cursor-pointer'
+                      ? 'bg-slate-50/50 dark:bg-slate-900/40 border-slate-200/70 dark:border-slate-800 hover:border-slate-400/50 cursor-pointer'
                       : 'bg-transparent border-transparent px-3 py-2'
                   }`}
                 >
-                  <div className="pt-0.5 w-5 flex justify-center shrink-0">
+                  <div className="pt-0.5 w-5 flex justify-center shrink-0 z-10">
                     {checkable ? (
                       <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center transition ${
+                        className={`w-5 h-5 rounded-full flex items-center justify-center transition bg-white dark:bg-[#121C2E] ${
                           done
-                            ? 'bg-[#004D98] text-white'
-                            : 'border-2 border-slate-300 dark:border-slate-600 group-hover:border-[#004D98]'
+                            ? '!bg-brand-primary text-white'
+                            : 'border-2 border-slate-300 dark:border-slate-600 group-hover:border-slate-500'
                         }`}
                       >
                         {done && <Check className="w-3 h-3" />}
                       </div>
                     ) : (
-                      <span className={`w-2 h-2 rounded-full mt-1.5 ${CATEGORY_DOT[block.category]}`} />
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full mt-1.5 ring-4 ring-white dark:ring-[#121C2E] ${
+                          isNow ? 'bg-brand-primary animate-pulse' : CATEGORY_DOT[block.category]
+                        }`}
+                      />
                     )}
                   </div>
 

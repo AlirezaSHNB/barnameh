@@ -14,6 +14,7 @@ import type {
   MealSlot,
   MeasurementEntry,
   Supplement,
+  WeeklyWorkSchedule,
   WorkLog,
 } from '../types';
 import { INITIAL_STATE } from '../data/initialData';
@@ -35,6 +36,7 @@ function loadState(): AppState {
       dietPlan: parsed.dietPlan !== undefined ? parsed.dietPlan : INITIAL_STATE.dietPlan,
       pendingDietPlan: parsed.pendingDietPlan ?? null,
       archivedDietPlans: parsed.archivedDietPlans ?? [],
+      weeklyWorkPlans: parsed.weeklyWorkPlans ?? {},
       closedCycles: parsed.closedCycles ?? {},
     };
     // Auto-activate pendingDietPlan once its effectiveFrom date arrives
@@ -231,6 +233,29 @@ export function useRoutineStore() {
         [date]: { ...(prev.workLogs[date] ?? { date }), ...patch },
       },
     }));
+  };
+
+  const updateWeeklyWorkPlan = (
+    weekStartIso: string,
+    patch: Partial<Omit<WeeklyWorkSchedule, 'weekStartIso'>>
+  ) => {
+    setState((prev) => {
+      const existing = prev.weeklyWorkPlans?.[weekStartIso] ?? { weekStartIso };
+      return {
+        ...prev,
+        weeklyWorkPlans: {
+          ...(prev.weeklyWorkPlans ?? {}),
+          [weekStartIso]: {
+            ...existing,
+            ...patch,
+            dayOverrides:
+              patch.dayOverrides !== undefined
+                ? { ...(existing.dayOverrides ?? {}), ...patch.dayOverrides }
+                : existing.dayOverrides,
+          },
+        },
+      };
+    });
   };
 
   const updateMealSelection = (date: string, patch: Partial<MealSelection>) => {
@@ -559,6 +584,7 @@ export function useRoutineStore() {
     applyDayChange,
     removeDayChange,
     updateWorkLog,
+    updateWeeklyWorkPlan,
     updateMealSelection,
     addFootballMatches,
     updateFootballMatch,

@@ -180,4 +180,27 @@ describe('Diet plan import & monthly shopping generation', () => {
     expect(parsed.enabledModules.football).toBe(false);
     expect(parsed.customTemplates?.workday).toHaveLength(1);
   });
+
+  it('applies weekly default enter/exit times and per-day overrides to next week', () => {
+    const sat = '2026-12-26'; // Saturday
+    const sun = '2026-12-27'; // Sunday
+    const state = {
+      ...INITIAL_STATE,
+      weeklyWorkPlans: {
+        [sat]: {
+          weekStartIso: sat,
+          defaultCheckIn: '08:30',
+          defaultCheckOut: '17:30',
+          dayOverrides: { 1: { checkOut: '19:00' } }, // Sunday override
+        },
+      },
+    };
+    const satWork = buildTemplate(sat, state).blocks.find((b) => b.role === 'work');
+    expect(satWork?.start).toBe(8 * 60 + 30);
+    expect(satWork?.duration).toBe(9 * 60); // 08:30 -> 17:30
+
+    const sunWork = buildTemplate(sun, state).blocks.find((b) => b.role === 'work');
+    expect(sunWork?.start).toBe(8 * 60 + 30);
+    expect(sunWork?.duration).toBe(10 * 60 + 30); // 08:30 -> 19:00
+  });
 });

@@ -85,6 +85,7 @@ export const INITIAL_STATE: AppState = {
   holidays: INITIAL_HOLIDAYS_1405,
   footballMatches: INITIAL_BARCA_MATCHES,
   workLogs: {},
+  weeklyWorkPlans: {},
   closedCycles: {},
   mealPlans: {},
   dayLogs: {},

@@ -1,5 +1,5 @@
 import type { AppState, Holiday, WorkLog } from '../types';
-import { addDaysIso, getPersianWeekdayIndex, getTodayIso, isoToJalali, jalaliToIso, JALALI_MONTHS, toPersianDigits } from './jalali';
+import { addDaysIso, getPersianWeekdayIndex, getSaturdayOfWeek, getTodayIso, isoToJalali, jalaliToIso, JALALI_MONTHS, toPersianDigits } from './jalali';
 import { ceil5, fmt, toMin } from './time';
 
 export interface CycleRange {
@@ -64,9 +64,24 @@ export interface WorkCycleSummary {
   suggestedExit: (iso: string) => string;
 }
 
+export function getWeeklyPlannedTimes(
+  iso: string,
+  state: Pick<AppState, 'weeklyWorkPlans'>
+): { checkIn?: string; checkOut?: string } {
+  const weekStart = getSaturdayOfWeek(iso);
+  const plan = state.weeklyWorkPlans?.[weekStart];
+  if (!plan) return {};
+  const wd = getPersianWeekdayIndex(iso); // 0=Sat..4=Wed
+  const dayOv = plan.dayOverrides?.[wd];
+  return {
+    checkIn: dayOv?.checkIn || plan.defaultCheckIn,
+    checkOut: dayOv?.checkOut || plan.defaultCheckOut,
+  };
+}
+
 export function calculateWorkCycle(
   referenceIso: string,
-  state: Pick<AppState, 'holidays' | 'workLogs' | 'settings'>,
+  state: Pick<AppState, 'holidays' | 'workLogs' | 'settings' | 'weeklyWorkPlans'>,
   todayIso: string = getTodayIso()
 ): WorkCycleSummary {
   const range = getWorkCycleRange(referenceIso);
@@ -121,9 +136,12 @@ export function calculateWorkCycle(
 
   const suggestedExit = (iso: string) => {
     const log = workLogs[iso];
+    const weekly = getWeeklyPlannedTimes(iso, state);
+    if (weekly.checkOut && !log?.checkOut) return weekly.checkOut;
     const lv = Math.min(8, log?.leaveHours ?? 0);
     const startShift = log?.leavePosition === 'start' ? lv * 60 : 0;
-    const checkIn = log?.checkIn ? toMin(log.checkIn) : toMin(settings.defaultCheckIn) + startShift;
+    const baseIn = log?.checkIn ?? weekly.checkIn ?? settings.defaultCheckIn;
+    const checkIn = toMin(baseIn) + (log?.checkIn ? 0 : startShift);
     const weight = (8 - lv) / 8;
     return fmt(ceil5(checkIn + avgPerDay * weight * 60));
   };

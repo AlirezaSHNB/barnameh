@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
-import { AlertCircle, ChevronLeft, ChevronRight, Utensils } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Clock, Utensils } from 'lucide-react';
 import type { RoutineStore } from '../store/useRoutineStore';
 import {
   addDaysIso,
   formatDualDate,
+  getPersianWeekdayIndex,
   getSaturdayOfWeek,
+  PERSIAN_WEEKDAYS,
   toPersianDigits,
 } from '../engine/jalali';
 import { getDayType, getEffectiveDietPlan } from '../engine/template';
+import { TimePicker } from './Pickers';
 
 interface WeekViewProps {
   store: RoutineStore;
@@ -31,6 +34,11 @@ export const WeekView: React.FC<WeekViewProps> = ({ store, selectedDate, onSelec
   const activeDual = formatDualDate(activeDay, state.settings.calendarMode);
   const selectedEveningSnack = allSnacks.find((s) => s.id === activeMeal.eveningSnackId);
 
+  const weeklyPlan = state.weeklyWorkPlans?.[weekStart] ?? { weekStartIso: weekStart };
+  const activeWeekdayIdx = getPersianWeekdayIndex(activeDay); // 0=Sat..4=Wed
+  const activeDayOverride = weeklyPlan.dayOverrides?.[activeWeekdayIdx];
+  const weekRangeLabel = `${formatDualDate(days[0], state.settings.calendarMode).primary} تا ${formatDualDate(days[6], state.settings.calendarMode).primary}`;
+
   return (
     <div className="space-y-4 pb-28 lg:pb-10">
       <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800/80 p-4 shadow-sm">
@@ -38,16 +46,21 @@ export const WeekView: React.FC<WeekViewProps> = ({ store, selectedDate, onSelec
           <button
             onClick={() => setWeekStart(addDaysIso(weekStart, -7))}
             className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+            title="هفته قبل"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
-          <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-            <Utensils className="w-4 h-4 text-[#A50044]" />
-            چیدن وعده‌های هفته
-          </h2>
+          <div className="text-center">
+            <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center justify-center gap-1.5">
+              <Utensils className="w-4 h-4 text-brand-secondary" />
+              برنامه‌ریزی هفته
+            </h2>
+            <p className="text-[11px] text-slate-400 mt-0.5">{weekRangeLabel}</p>
+          </div>
           <button
             onClick={() => setWeekStart(addDaysIso(weekStart, 7))}
             className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+            title="هفته بعد"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -105,6 +118,101 @@ export const WeekView: React.FC<WeekViewProps> = ({ store, selectedDate, onSelec
         </div>
       </div>
 
+      {/* Weekly Default Enter & Exit Time Planner (set before the week begins!) */}
+      {state.settings.enabledModules.work && (
+        <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800/80 p-5 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-brand-primary" />
+                ساعت ورود و خروج پیش‌فرض این هفته
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                قبل از شروع هفته ساعت ورود و خروج را ست کن تا برنامه کل هفته (شنبه تا چهارشنبه) خودکار تنظیم شود.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setWeekStart(addDaysIso(getSaturdayOfWeek(selectedDate), 7))}
+              className="px-3 py-1.5 rounded-xl bg-brand-primary/10 text-brand-primary text-xs font-semibold hover:opacity-80"
+            >
+              رفتن به هفته بعد ←
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-800">
+            <TimePicker
+              label="ورود پیش‌فرض کل هفته (شنبه تا چهارشنبه)"
+              allowClear
+              value={weeklyPlan.defaultCheckIn ?? ''}
+              onChange={(v) =>
+                store.updateWeeklyWorkPlan(weekStart, { defaultCheckIn: v || undefined })
+              }
+              placeholder={toPersianDigits(state.settings.defaultCheckIn)}
+              presets={['08:30', '09:00', '09:15', '09:30']}
+            />
+            <TimePicker
+              label="خروج پیش‌فرض کل هفته (شنبه تا چهارشنبه)"
+              allowClear
+              value={weeklyPlan.defaultCheckOut ?? ''}
+              onChange={(v) =>
+                store.updateWeeklyWorkPlan(weekStart, { defaultCheckOut: v || undefined })
+              }
+              placeholder="بر اساس میانگین ماه"
+              presets={['17:15', '18:00', '18:15', '19:00']}
+            />
+          </div>
+
+          {/* Optional per-day override for selected weekday */}
+          {activeWeekdayIdx <= 4 && (
+            <div className="flex flex-wrap items-end gap-3 pt-1 text-xs">
+              <span className="font-semibold text-slate-600 dark:text-slate-300 pb-2">
+                تنظیم خاص برای {PERSIAN_WEEKDAYS[activeWeekdayIdx]} ({activeDual.primary}):
+              </span>
+              <div className="w-36">
+                <TimePicker
+                  compact
+                  allowClear
+                  label="ورود این روز"
+                  value={activeDayOverride?.checkIn ?? ''}
+                  onChange={(v) =>
+                    store.updateWeeklyWorkPlan(weekStart, {
+                      dayOverrides: {
+                        [activeWeekdayIdx]: {
+                          ...activeDayOverride,
+                          checkIn: v || undefined,
+                        },
+                      },
+                    })
+                  }
+                  placeholder="مثل کل هفته"
+                />
+              </div>
+              <div className="w-36">
+                <TimePicker
+                  compact
+                  allowClear
+                  label="خروج این روز"
+                  value={activeDayOverride?.checkOut ?? ''}
+                  onChange={(v) =>
+                    store.updateWeeklyWorkPlan(weekStart, {
+                      dayOverrides: {
+                        [activeWeekdayIdx]: {
+                          ...activeDayOverride,
+                          checkOut: v || undefined,
+                        },
+                      },
+                    })
+                  }
+                  placeholder="مثل کل هفته"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {state.settings.enabledModules.diet && (
       <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800/80 p-5 shadow-sm space-y-4">
         <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -232,6 +340,7 @@ export const WeekView: React.FC<WeekViewProps> = ({ store, selectedDate, onSelec
           </label>
         </div>
       </div>
+      )}
     </div>
   );
 };
