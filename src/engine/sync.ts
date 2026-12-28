@@ -28,6 +28,30 @@ export function encodeSyncCode(state: AppState): string {
   return `${SYNC_PREFIX}${utf8ToBase64Url(JSON.stringify(state))}`;
 }
 
+/** Encodes a compact subset (settings + recent 14 days + weights) that always fits a crisp QR code. */
+export function encodeCompactQrCode(state: AppState): string {
+  const recentLogKeys = Object.keys(state.dayLogs).sort().slice(-14);
+  const dayLogs: AppState['dayLogs'] = {};
+  for (const k of recentLogKeys) dayLogs[k] = state.dayLogs[k];
+
+  const recentWorkKeys = Object.keys(state.workLogs).sort().slice(-14);
+  const workLogs: AppState['workLogs'] = {};
+  for (const k of recentWorkKeys) workLogs[k] = state.workLogs[k];
+
+  const compact: Partial<AppState> = {
+    version: 2,
+    settings: {
+      ...state.settings,
+      customTemplates: undefined,
+    },
+    dayLogs,
+    workLogs,
+    measurements: state.measurements.slice(-10),
+    workScheduleRanges: (state.workScheduleRanges ?? []).slice(-5),
+  };
+  return `${SYNC_PREFIX}${utf8ToBase64Url(JSON.stringify(compact))}`;
+}
+
 /** Decodes a Sync Code or raw JSON string into a partial AppState. */
 export function decodeSyncCode(raw: string): Partial<AppState> {
   const trimmed = raw.trim();
@@ -71,6 +95,8 @@ function mergeDayLog(a: DayLog | undefined, b: DayLog | undefined): DayLog {
     podcastDone: Boolean(a.podcastDone || b.podcastDone),
     changes: mergeById(a.changes, b.changes),
     params: { ...(a.params ?? {}), ...(b.params ?? {}) },
+    mood: b.mood ?? a.mood,
+    dailyNote: b.dailyNote ?? a.dailyNote,
   };
 }
 

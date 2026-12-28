@@ -7,6 +7,7 @@ import {
   Clock,
   Droplets,
   Pill,
+  Play,
   Sparkles,
   Trash2,
   X,
@@ -21,6 +22,8 @@ import { fmt, fmtHours, nowHHMM, toDayMin, toMin } from '../engine/time';
 import { calculateWorkCycle, loggedHours } from '../engine/workHours';
 import { ProposalPicker } from './ProposalPicker';
 import { TimePicker } from './Pickers';
+import { FocusTimerModal } from './FocusTimerModal';
+import { ConsistencyCard } from './ConsistencyCard';
 import { dayTypeLabel, fmtNum, slotLabel, t } from '../i18n';
 
 interface TodayViewProps {
@@ -74,6 +77,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
   const [exitProposals, setExitProposals] = useState<{ exit: string; proposals: Proposal[] } | null>(null);
   const [matchModal, setMatchModal] = useState<{ match: FootballMatch; proposals: Proposal[] } | null>(null);
+  const [timerBlock, setTimerBlock] = useState<{ id: string; title: string; duration: number; checkable: boolean } | null>(null);
 
   const checkableBlocks = blocks.filter(isCheckableBlock);
   const completedCount = checkableBlocks.filter((b) => dayLog.completedTaskIds.includes(b.id)).length;
@@ -261,12 +265,29 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 </span>
               </div>
               {nextBlock ? (
-                <>
-                  <p className="text-sm font-bold truncate">{nextBlock.title}</p>
-                  <p className="text-[11px] text-white/75 tabular-nums truncate">
-                    {nextBlock.timeLabel ?? fmtNum(fmt(nextBlock.start), lang)}
-                  </p>
-                </>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold truncate">{nextBlock.title}</p>
+                    <p className="text-[11px] text-white/75 tabular-nums truncate">
+                      {nextBlock.timeLabel ?? fmtNum(fmt(nextBlock.start), lang)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTimerBlock({
+                        id: nextBlock.id,
+                        title: nextBlock.title,
+                        duration: nextBlock.duration > 0 ? nextBlock.duration : 20,
+                        checkable: isCheckableBlock(nextBlock),
+                      })
+                    }
+                    className="p-2 shrink-0 rounded-xl bg-white/18 hover:bg-white/28 text-white transition"
+                    title={isEn ? 'Start Focus Timer' : 'شروع تایمر این فعالیت'}
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                  </button>
+                </div>
               ) : (
                 <p className="text-xs text-white/80">{t(lang, 'freeDayMsg')}</p>
               )}
@@ -427,6 +448,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
             </div>
           </div>
         )}
+
+        {/* 7-Day Consistency Heatmap & 1-Tap Mood/Note */}
+        <ConsistencyCard store={store} selectedDate={selectedDate} />
 
         {/* Supplements Due Today */}
         {state.settings.enabledModules.supplements && dueDoses.length > 0 && (
@@ -680,6 +704,21 @@ export const TodayView: React.FC<TodayViewProps> = ({
             />
           </div>
         </div>
+      )}
+      {/* Built-in Focus / Activity Timer Modal */}
+      {timerBlock && (
+        <FocusTimerModal
+          title={timerBlock.title}
+          initialMinutes={timerBlock.duration}
+          checkable={timerBlock.checkable}
+          lang={lang}
+          onMarkDone={() => {
+            if (!dayLog.completedTaskIds.includes(timerBlock.id)) {
+              store.toggleTask(selectedDate, timerBlock.id);
+            }
+          }}
+          onClose={() => setTimerBlock(null)}
+        />
       )}
     </div>
   );

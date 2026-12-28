@@ -26,6 +26,8 @@ const MODULE_LABELS: { key: keyof EnabledModules; label: string }[] = [
 ];
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
+  const lang = store.state.settings.language ?? 'fa';
+  const isEn = lang === 'en';
   const [step, setStep] = useState<'profile' | 'ai' | 'diet'>('profile');
 
   // Step 1: Personal profile
@@ -195,19 +197,39 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
       {step === 'profile' ? (
         <form
           onSubmit={saveStep1AndContinue}
-          className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 my-auto"
+          className="w-full max-w-lg theme-card p-6 shadow-2xl space-y-5 my-auto animate-modal"
         >
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-brand-gradient flex items-center justify-center text-white font-extrabold text-lg">
-              ب
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 shrink-0 rounded-2xl bg-brand-gradient flex items-center justify-center text-white font-extrabold text-lg">
+                {isEn ? 'B' : 'ب'}
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+                  {isEn ? 'Welcome to Barnameh' : 'خوش آمدی به «برنامه»'}
+                </h1>
+                <p className="text-xs text-slate-400 truncate">
+                  {isEn
+                    ? 'Step 1 · 100% private & stored on your device.'
+                    : 'قدم ۱ · اطلاعاتت ۱۰۰٪ روی دستگاه خودت ذخیره می‌شود.'}
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white">
-                خوش آمدی به «برنامه» (Barnameh)
-              </h1>
-              <p className="text-xs text-slate-400">
-                قدم ۱ از ۲ · اطلاعاتت ۱۰۰٪ روی دستگاه خودت ذخیره می‌شود.
-              </p>
+            <div className="flex rounded-xl theme-subtle p-0.5 text-[11px] font-bold shrink-0">
+              <button
+                type="button"
+                onClick={() => store.updateSettings({ language: 'fa' })}
+                className={`px-2.5 py-1 rounded-lg ${!isEn ? 'bg-brand-primary text-white' : 'text-slate-500'}`}
+              >
+                فا
+              </button>
+              <button
+                type="button"
+                onClick={() => store.updateSettings({ language: 'en' })}
+                className={`px-2.5 py-1 rounded-lg ${isEn ? 'bg-brand-primary text-white' : 'text-slate-500'}`}
+              >
+                EN
+              </button>
             </div>
           </div>
 
@@ -219,44 +241,50 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <label className="space-y-1">
-              <span className="font-semibold text-slate-700 dark:text-slate-200">اسمت *</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
+                {isEn ? 'Your Name *' : 'اسمت *'}
+              </span>
               <input
                 type="text"
                 required
-                placeholder="مثلاً: سارا، امیر، ..."
+                placeholder={isEn ? 'e.g. Alex, Sara...' : 'مثلاً: سارا، امیر، ...'}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5"
+                className="w-full rounded-2xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-3.5 py-2.5"
               />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-slate-700 dark:text-slate-200">شعار یا هدف کوتاه</span>
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
+                {isEn ? 'Short Goal / Tagline' : 'شعار یا هدف کوتاه'}
+              </span>
               <input
                 type="text"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                className="w-full rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5"
+                className="w-full rounded-2xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-3.5 py-2.5"
               />
             </label>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5 text-xs">
             <label className="space-y-1">
-              <span className="text-slate-500">سن (سال)</span>
-              <input type="number" placeholder="۲۵" value={age} onChange={(e) => setAge(e.target.value)} className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+              <span className="text-slate-500">{isEn ? 'Age' : 'سن (سال)'}</span>
+              <input type="number" placeholder={isEn ? '25' : '۲۵'} value={age} onChange={(e) => setAge(e.target.value)} className="w-full rounded-xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-3 py-2" />
             </label>
             <label className="space-y-1">
-              <span className="text-slate-500">قد (سانتی‌متر)</span>
-              <input type="number" placeholder="۱۷۵" value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+              <span className="text-slate-500">{isEn ? 'Height (cm)' : 'قد (سانتی‌متر)'}</span>
+              <input type="number" placeholder={isEn ? '175' : '۱۷۵'} value={heightCm} onChange={(e) => setHeightCm(e.target.value)} className="w-full rounded-xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-3 py-2" />
             </label>
             <label className="space-y-1">
-              <span className="text-slate-500">وزن فعلی (کیلو)</span>
-              <input type="number" step="0.1" placeholder="۷۰" value={weightKg} onChange={(e) => setWeightKg(e.target.value)} className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2" />
+              <span className="text-slate-500">{isEn ? 'Weight (kg)' : 'وزن فعلی (کیلو)'}</span>
+              <input type="number" step="0.1" placeholder={isEn ? '70' : '۷۰'} value={weightKg} onChange={(e) => setWeightKg(e.target.value)} className="w-full rounded-xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-3 py-2" />
             </label>
           </div>
 
           <div className="space-y-2">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">انتخاب تم رنگی:</span>
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              {isEn ? 'Choose Theme:' : 'انتخاب تم:'}
+            </span>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto">
               {COLOR_THEMES.map((t) => (
                 <button

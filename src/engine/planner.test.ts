@@ -8,6 +8,7 @@ import { parseDietImport } from './dietImport';
 import { parseProfileImport } from './profileImport';
 import { buildPlannedNotifications } from './notifications';
 import { decodeSyncCode, encodeSyncCode, mergeStates } from './sync';
+import { parseQuickCommand } from './quickCommand';
 import { INITIAL_STATE } from '../data/initialData';
 
 describe('Template & rounded times', () => {
@@ -314,5 +315,23 @@ describe('Diet plan import & monthly shopping generation', () => {
     expect(merged.dayLogs['2026-12-28'].bookDone).toBe(true);
     expect(merged.dayLogs['2026-12-29'].podcastDone).toBe(true);
     expect(merged.measurements).toHaveLength(2);
+  });
+
+  it('parses natural-language quick commands in both FA and EN offline', () => {
+    const fa = parseQuickCommand('فردا ۲۱:۱۵ فوتبال بارسا', '2026-12-28');
+    expect(fa).not.toBeNull();
+    expect(fa?.dateIso).toBe('2026-12-29');
+    expect(fa?.start).toBe('21:15');
+    expect(fa?.end).toBe('23:15');
+    expect(fa?.itemType).toBe('football');
+    expect(fa?.mealsCompatible).toBe(true);
+
+    const en = parseQuickCommand('tomorrow 19:00 gym 90m', '2026-12-28');
+    expect(en).not.toBeNull();
+    expect(en?.dateIso).toBe('2026-12-29');
+    expect(en?.start).toBe('19:00');
+    expect(en?.end).toBe('20:30');
+    expect(en?.title).toBe('gym');
+    expect(en?.mealsCompatible).toBe(false);
   });
 });

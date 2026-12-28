@@ -282,6 +282,8 @@ export interface DayLog {
   params?: TemplateParams;
   sleepEarlyRecommended?: boolean;
   noCaffeineAfter15?: boolean;
+  mood?: 'great' | 'okay' | 'low';
+  dailyNote?: string;
 }
 
 export interface DiffLine {

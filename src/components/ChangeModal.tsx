@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CalendarOff, MinusCircle, PlusCircle, X } from 'lucide-react';
+import { CalendarOff, MinusCircle, PlusCircle, Sparkles, X } from 'lucide-react';
 import type { RoutineStore } from '../store/useRoutineStore';
 import type { DayChange, KnownItemType, Proposal } from '../types';
 import { addDaysIso, formatDualDate } from '../engine/jalali';
@@ -16,6 +16,7 @@ import { fmt, fmtHours, toDayMin, toMin } from '../engine/time';
 import { calculateLeaveBalance, calculateWorkCycle, isWorkdayIso } from '../engine/workHours';
 import { ProposalPicker } from './ProposalPicker';
 import { PersianDatePicker, TimePicker } from './Pickers';
+import { parseQuickCommand } from '../engine/quickCommand';
 import { fmtNum, t } from '../i18n';
 
 interface ChangeModalProps {
@@ -67,6 +68,7 @@ export const ChangeModal: React.FC<ChangeModalProps> = ({
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [pendingKind, setPendingKind] = useState<'add' | 'remove' | 'leave'>('add');
   const [formError, setFormError] = useState('');
+  const [quickText, setQuickText] = useState('');
 
   // Close on Escape key
   useEffect(() => {
@@ -314,6 +316,60 @@ export const ChangeModal: React.FC<ChangeModalProps> = ({
             />
           ) : (
             <>
+              {/* Quick Command 1-Line Shortcut */}
+              {tab === 'add' && (
+                <div className="flex items-center gap-1.5 rounded-2xl bg-brand-soft px-3 py-2 border border-brand-primary/20">
+                  <Sparkles className="w-3.5 h-3.5 text-brand-primary shrink-0" />
+                  <input
+                    type="text"
+                    value={quickText}
+                    onChange={(e) => setQuickText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const parsed = parseQuickCommand(quickText, targetDate);
+                        if (!parsed) {
+                          setFormError(
+                            isEn
+                              ? 'Include a time & title, e.g. "tomorrow 21:15 football"'
+                              : 'ساعت و عنوان را بنویس، مثلاً: «فردا ۲۱:۱۵ فوتبال»'
+                          );
+                          return;
+                        }
+                        setFormError('');
+                        setTargetDate(parsed.dateIso);
+                        setTitle(parsed.title);
+                        setItemType(parsed.itemType);
+                        setStartTime(parsed.start);
+                        setEndTime(parsed.end);
+                        setMealsCompatible(parsed.mealsCompatible);
+                        const sched = buildDaySchedule(parsed.dateIso, state);
+                        const sM = toDayMin(parsed.start);
+                        let eM = toDayMin(parsed.end);
+                        if (eM <= sM) eM += 1440;
+                        setProposals(
+                          proposeForAdd(sched.blocks, {
+                            title: parsed.title,
+                            start: sM,
+                            end: eM,
+                            itemType: parsed.itemType,
+                            compatibleWithMeals: parsed.mealsCompatible,
+                          })
+                        );
+                        setPendingKind('add');
+                        setStep('proposals');
+                      }
+                    }}
+                    placeholder={
+                      isEn
+                        ? 'Quick add: "tomorrow 21:15 football" + Enter'
+                        : 'ثبت سریع: «فردا ۲۱:۱۵ فوتبال» و Enter'
+                    }
+                    className="flex-1 min-w-0 bg-transparent text-xs outline-none placeholder:text-slate-400"
+                  />
+                </div>
+              )}
+
               <PersianDatePicker
                 lang={lang}
                 label={isEn ? 'Date' : 'تاریخ تغییر'}

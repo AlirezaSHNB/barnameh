@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Calendar, CheckCircle2, HelpCircle, LayoutGrid, SlidersHorizontal, Trophy, Utensils } from 'lucide-react';
 import { useRoutineStore } from './store/useRoutineStore';
 import { getTodayIso } from './engine/jalali';
@@ -30,6 +30,20 @@ export const App: React.FC = () => {
   const [changeModalOpen, setChangeModalOpen] = useState(false);
   const [changeInitialTab, setChangeInitialTab] = useState<'add' | 'remove' | 'leave'>('add');
   const [helpOpen, setHelpOpen] = useState(false);
+
+  // Handle PWA Home-Screen Shortcut actions (?action=adjust | ?action=water)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const act = params.get('action');
+    if (act === 'adjust') {
+      setChangeInitialTab('add');
+      setChangeModalOpen(true);
+      window.history.replaceState({}, '', window.location.pathname);
+    } else if (act === 'water') {
+      store.adjustWater(getTodayIso(), 0.25);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   const lang = store.state.settings.language ?? 'fa';
   const isLtr = lang === 'en';

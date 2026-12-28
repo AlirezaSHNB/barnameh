@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import QRCode from 'qrcode';
 import {
   Check,
   Cloud,
   Copy,
   Download,
+  QrCode,
   RefreshCw,
   Share2,
   Smartphone,
@@ -14,6 +16,7 @@ import {
   decodeSyncCode,
   driveSyncPull,
   driveSyncPush,
+  encodeCompactQrCode,
   encodeSyncCode,
   getGoogleClientId,
   mergeStates,
@@ -33,8 +36,9 @@ export const SyncPanel: React.FC<SyncPanelProps> = ({ store }) => {
 
   const [tab, setTab] = useState<'code' | 'drive'>('code');
 
-  // Sync Code state
+  // Sync Code & QR state
   const [generatedCode, setGeneratedCode] = useState('');
+  const [qrDataUrl, setQrDataUrl] = useState('');
   const [copied, setCopied] = useState(false);
   const [incomingCode, setIncomingCode] = useState('');
   const [codeStatus, setCodeStatus] = useState<{ ok: boolean; text: string } | null>(null);
@@ -58,6 +62,31 @@ export const SyncPanel: React.FC<SyncPanelProps> = ({ store }) => {
         ? 'Sync code generated and copied! Paste or send it to your other device.'
         : 'کد همگام‌سازی ساخته و کپی شد! آن را به دستگاه دیگر بفرست و آنجا پیست کن.',
     });
+  };
+
+  const handleGenerateQr = async () => {
+    try {
+      const compact = encodeCompactQrCode(state);
+      const url = await QRCode.toDataURL(compact, {
+        width: 240,
+        margin: 2,
+        errorCorrectionLevel: 'L',
+      });
+      setQrDataUrl(url);
+      setCodeStatus({
+        ok: true,
+        text: isEn
+          ? 'Compact QR generated (settings + last 14 days). Scan on your other device!'
+          : 'کد QR ساخته شد (تنظیمات + ۱۴ روز اخیر). با دوربین دستگاه دیگر اسکن کن!',
+      });
+    } catch {
+      setCodeStatus({
+        ok: false,
+        text: isEn
+          ? 'Data is too large for a single QR; use Copy/Share Sync Code instead.'
+          : 'حجم داده برای QR زیاد است؛ از دکمه کپی یا ارسال کد استفاده کن.',
+      });
+    }
   };
 
   const handleNativeShare = async () => {
@@ -234,13 +263,33 @@ export const SyncPanel: React.FC<SyncPanelProps> = ({ store }) => {
             </button>
             <button
               type="button"
+              onClick={handleGenerateQr}
+              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl theme-subtle font-semibold"
+              title="QR Code"
+            >
+              <QrCode className="w-4 h-4 text-brand-primary" />
+              <span>QR</span>
+            </button>
+            <button
+              type="button"
               onClick={handleNativeShare}
-              className="flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-2xl theme-subtle font-semibold"
+              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl theme-subtle font-semibold"
             >
               <Share2 className="w-4 h-4 text-brand-primary" />
               <span>{isEn ? 'Share' : 'ارسال'}</span>
             </button>
           </div>
+
+          {qrDataUrl && (
+            <div className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-white border border-slate-200">
+              <img src={qrDataUrl} alt="Barnameh Sync QR" className="w-48 h-48 rounded-lg" />
+              <p className="text-[10px] text-slate-500 text-center">
+                {isEn
+                  ? 'Scan with your phone camera to copy the BARNAMEH1 code, then paste below.'
+                  : 'با دوربین گوشی اسکن کن تا کد کپی شود، سپس در دستگاه دوم پیست کن.'}
+              </p>
+            </div>
+          )}
 
           {generatedCode && (
             <textarea
