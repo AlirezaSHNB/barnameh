@@ -9,7 +9,7 @@ const config = {
   plugins: {
     LocalNotifications: {
       smallIcon: 'ic_stat_routine',
-      iconColor: '#A50044',
+      iconColor: '#1D4ED8',
     },
   },
 };

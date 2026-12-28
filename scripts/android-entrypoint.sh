@@ -17,17 +17,9 @@ if [ ! -d "/app/android" ]; then
 fi
 npx cap sync android
 
-# Ensure Android 13+ notification permissions & Persian app name are present
-MANIFEST="/app/android/app/src/main/AndroidManifest.xml"
-if ! grep -q "POST_NOTIFICATIONS" "$MANIFEST"; then
-  sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <application|' "$MANIFEST"
-fi
-
-STRINGS="/app/android/app/src/main/res/values/strings.xml"
-if [ -f "$STRINGS" ]; then
-  sed -i 's|<string name="app_name">.*</string>|<string name="app_name">برنامه</string>|' "$STRINGS"
-  sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">برنامه</string>|' "$STRINGS"
-fi
+# Apply Barnameh adaptive launcher icon, app name, and Android 13+ notification permissions
+chmod +x /app/scripts/apply-android-branding.sh
+/app/scripts/apply-android-branding.sh /app/android
 
 echo "==> 4/5 Compiling Android APK via Gradle..."
 cd /app/android

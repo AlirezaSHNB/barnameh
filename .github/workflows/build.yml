@@ -71,13 +71,8 @@ jobs:
           npx cap telemetry off || true
           npx cap add android
           npx cap sync android
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "POST_NOTIFICATIONS" "$MANIFEST"; then
-            sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <application|' "$MANIFEST"
-          fi
-          STRINGS="android/app/src/main/res/values/strings.xml"
-          sed -i 's|<string name="app_name">.*</string>|<string name="app_name">برنامه</string>|' "$STRINGS"
-          sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">برنامه</string>|' "$STRINGS"
+          chmod +x scripts/apply-android-branding.sh
+          ./scripts/apply-android-branding.sh android
 
       - name: Compile Android Debug APK
         run: |
