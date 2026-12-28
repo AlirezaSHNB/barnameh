@@ -202,14 +202,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
           onSubmit={saveStep1AndContinue}
           className="w-full max-w-lg theme-card p-6 shadow-2xl space-y-5 my-auto animate-modal"
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-start gap-3 min-w-0 flex-1">
               <BrandLogo size="lg" />
-              <div className="min-w-0">
-                <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-base sm:text-lg font-bold leading-snug text-slate-900 dark:text-white">
                   {isEn ? 'Welcome to Barnameh' : 'خوش آمدی به Barnameh'}
                 </h1>
-                <p className="text-xs text-slate-400 truncate">
+                <p className="text-[11px] leading-relaxed text-slate-400 mt-0.5">
                   {isEn
                     ? 'Step 1 · 100% private & stored on your device.'
                     : 'قدم ۱ · اطلاعاتت ۱۰۰٪ روی دستگاه خودت ذخیره می‌شود.'}
