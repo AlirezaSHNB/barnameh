@@ -1,6 +1,6 @@
 {
-  "name": "برنامه — Barnameh",
-  "short_name": "برنامه",
+  "name": "Barnameh",
+  "short_name": "Barnameh",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

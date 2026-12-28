@@ -252,7 +252,7 @@ export async function syncLocalNotifications(state: AppState): Promise<{ schedul
 
 export async function sendTestNotification(lang: Language = 'fa'): Promise<string> {
   const isEn = lang === 'en';
-  const title = isEn ? 'Barnameh Reminder ✅' : 'یادآور برنامه ✅';
+  const title = isEn ? 'Barnameh Reminder ✅' : 'یادآور Barnameh ✅';
   const body = isEn
     ? 'Local reminders are active and ready to keep your routine on track.'
     : 'یادآورهای محلی فعال هستند و طبق برنامه روزانه‌ات به تو خبر می‌دهند.';

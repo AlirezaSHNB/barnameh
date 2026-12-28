@@ -10,6 +10,7 @@ import {
 } from '../engine/profileImport';
 import { AI_DIET_PROMPT, parseDietImport, type ImportedDietBundle } from '../engine/dietImport';
 import { getTodayIso, toPersianDigits } from '../engine/jalali';
+import { BrandLogo } from './BrandLogo';
 
 interface OnboardingModalProps {
   store: RoutineStore;
@@ -201,12 +202,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 shrink-0 rounded-2xl bg-brand-gradient flex items-center justify-center text-white font-extrabold text-lg">
-                {isEn ? 'B' : 'ب'}
-              </div>
+              <BrandLogo size="lg" />
               <div className="min-w-0">
                 <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
-                  {isEn ? 'Welcome to Barnameh' : 'خوش آمدی به «برنامه»'}
+                  {isEn ? 'Welcome to Barnameh' : 'خوش آمدی به Barnameh'}
                 </h1>
                 <p className="text-xs text-slate-400 truncate">
                   {isEn

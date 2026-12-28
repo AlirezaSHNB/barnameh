@@ -1,10 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#004D98" />
-      <stop offset="100%" stop-color="#A50044" />
+    <linearGradient id="barnameh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="52%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+    <linearGradient id="barnameh-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="100%" stop-color="#FFFFFF" />
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)" />
-  <text x="50%" y="56%" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" font-family="Tahoma, Arial, sans-serif" font-size="280" font-weight="800">ب</text>
+  <rect width="512" height="512" rx="116" fill="url(#barnameh-bg)" />
+  <!-- Minimal geometric B formed from a calm timeline stem + two balanced arcs -->
+  <path
+    d="M174 140 V372 M174 140 H266 C312 140 342 166 342 204 C342 238 318 256 286 260 C326 266 354 288 354 326 C354 358 324 372 274 372 H174"
+    stroke="#FFFFFF"
+    stroke-width="38"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Subtle rhythm dot on the timeline -->
+  <circle cx="174" cy="256" r="22" fill="url(#barnameh-accent)" />
 </svg>

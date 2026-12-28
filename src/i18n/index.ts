@@ -2,7 +2,7 @@ import type { DayType, Language, MealSlot } from '../types';
 import { toPersianDigits } from '../engine/jalali';
 
 const DICT = {
-  appName: { fa: 'برنامه', en: 'Barnameh' },
+  appName: { fa: 'Barnameh', en: 'Barnameh' },
   navToday: { fa: 'امروز', en: 'Today' },
   navCalendar: { fa: 'تقویم', en: 'Calendar' },
   navFootball: { fa: 'فوتبال', en: 'Football' },

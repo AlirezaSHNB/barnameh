@@ -12,6 +12,7 @@ import { ChangeModal } from './components/ChangeModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { AppTourModal } from './components/AppTourModal';
 import { HelpGuideModal } from './components/HelpGuideModal';
+import { BrandLogo } from './components/BrandLogo';
 
 type NavTab = 'today' | 'calendar' | 'football' | 'week' | 'more';
 
@@ -77,9 +78,7 @@ export const App: React.FC = () => {
       >
         <div className="space-y-6">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 shrink-0 rounded-2xl bg-brand-gradient flex items-center justify-center text-white font-extrabold text-base shadow-sm">
-              {isLtr ? 'B' : 'ب'}
-            </div>
+            <BrandLogo size="md" />
             <div className="min-w-0">
               <p className="text-base font-bold tracking-tight truncate">{t(lang, 'appName')}</p>
               <p className="text-[11px] text-slate-400 truncate">
@@ -147,9 +146,7 @@ export const App: React.FC = () => {
         >
           <div className="max-w-2xl mx-auto px-4 h-13 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 shrink-0 rounded-xl bg-brand-gradient flex items-center justify-center text-white font-extrabold text-sm shadow-xs">
-                {isLtr ? 'B' : 'ب'}
-              </div>
+              <BrandLogo size="sm" />
               <div className="min-w-0 leading-tight">
                 <span className="block text-sm font-bold tracking-tight truncate">{t(lang, 'appName')}</span>
                 <span className="block text-[10px] text-slate-400 truncate">

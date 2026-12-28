@@ -108,7 +108,7 @@ export function useRoutineStore() {
         const bg = getComputedStyle(root).getPropertyValue('--surface-page').trim();
         meta.setAttribute('content', bg || (dark ? '#08101E' : '#F2F7FC'));
       }
-      document.title = lang === 'en' ? 'Barnameh — Daily Routine' : 'برنامه — روتین روزانه';
+      document.title = lang === 'en' ? 'Barnameh — Daily Routine' : 'Barnameh — روتین روزانه';
     };
     apply();
     mq.addEventListener('change', apply);
