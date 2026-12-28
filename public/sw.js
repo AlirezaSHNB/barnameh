@@ -1,4 +1,4 @@
-const CACHE_NAME = 'barnameh-pwa-v1';
+const CACHE_NAME = 'barnameh-pwa-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

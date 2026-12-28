@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { AlertTriangle, ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
-import type { Proposal } from '../types';
-import { toPersianDigits } from '../engine/jalali';
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import type { Language, Proposal } from '../types';
 import { fmt } from '../engine/time';
+import { fmtNum } from '../i18n';
 
 interface ProposalPickerProps {
   heading: string;
   subheading?: string;
   proposals: Proposal[];
+  lang?: Language;
   onConfirm: (proposal: Proposal, applyNextDay: boolean) => void;
   onBack?: () => void;
 }
@@ -24,9 +25,14 @@ export const ProposalPicker: React.FC<ProposalPickerProps> = ({
   heading,
   subheading,
   proposals,
+  lang: langProp,
   onConfirm,
   onBack,
 }) => {
+  const lang: Language =
+    langProp ??
+    (typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'fa');
+  const isEn = lang === 'en';
   const [selectedId, setSelectedId] = useState<string>(proposals[0]?.id ?? '');
   const [askNextDay, setAskNextDay] = useState<Proposal | null>(null);
 
@@ -35,28 +41,37 @@ export const ProposalPicker: React.FC<ProposalPickerProps> = ({
   if (askNextDay) {
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl bg-[#A50044]/10 border border-[#A50044]/30 p-4 space-y-2.5">
-          <p className="text-xs font-bold text-[#A50044] dark:text-rose-200">
-            سوال قبل از اعمال روی فردا:
+        <div className="rounded-2xl bg-brand-secondary-soft border border-brand-secondary/30 p-4 space-y-2.5">
+          <p className="text-xs font-bold text-brand-secondary">
+            {isEn ? 'Before applying to tomorrow:' : 'سوال قبل از اعمال روی فردا:'}
           </p>
           <p className="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">
-            با این گزینه خوابت به حدود{' '}
-            <strong>{toPersianDigits(fmt(askNextDay.resultingSleep ?? 1470))}</strong> می‌رسد.
-            برای فردا کافئین بعد از ۱۵:۰۰ ممنوع و خواب فردا شب ۲۲:۴۵ تنظیم شود؟
+            {isEn ? (
+              <>
+                With this option, sleep shifts to around{' '}
+                <strong>{fmt(askNextDay.resultingSleep ?? 1470)}</strong>. Should we set no caffeine after 15:00 and an earlier 22:45 bedtime for tomorrow?
+              </>
+            ) : (
+              <>
+                با این گزینه خوابت به حدود{' '}
+                <strong>{fmtNum(fmt(askNextDay.resultingSleep ?? 1470), lang)}</strong> می‌رسد.
+                برای فردا کافئین بعد از ۱۵:۰۰ ممنوع و خواب فردا شب ۲۲:۴۵ تنظیم شود؟
+              </>
+            )}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <button
             onClick={() => onConfirm(askNextDay, true)}
-            className="py-2.5 rounded-2xl bg-[#A50044] text-white text-xs font-bold hover:bg-[#7E0034] transition"
+            className="py-2.5 rounded-2xl bg-brand-secondary text-white text-xs font-bold hover:opacity-90 transition"
           >
-            بله، فردا هم تنظیم شود
+            {isEn ? 'Yes, adjust tomorrow' : 'بله، فردا هم تنظیم شود'}
           </button>
           <button
             onClick={() => onConfirm(askNextDay, false)}
-            className="py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold"
+            className="py-2.5 rounded-2xl theme-subtle text-slate-800 dark:text-slate-100 text-xs font-semibold"
           >
-            نه، فقط امروز
+            {isEn ? 'No, today only' : 'نه، فقط امروز'}
           </button>
         </div>
       </div>
@@ -66,10 +81,10 @@ export const ProposalPicker: React.FC<ProposalPickerProps> = ({
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#A50044]" />
-            {heading}
+            <Sparkles className="w-4 h-4 text-brand-secondary shrink-0" />
+            <span>{heading}</span>
           </h3>
           {subheading && (
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subheading}</p>
@@ -80,7 +95,7 @@ export const ProposalPicker: React.FC<ProposalPickerProps> = ({
             onClick={onBack}
             className="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 shrink-0"
           >
-            بازگشت
+            {isEn ? 'Back' : 'بازگشت'}
           </button>
         )}
       </div>
@@ -100,28 +115,28 @@ export const ProposalPicker: React.FC<ProposalPickerProps> = ({
               key={p.id}
               type="button"
               onClick={() => setSelectedId(p.id)}
-              className={`w-full text-right rounded-2xl border p-3.5 transition space-y-2 ${
+              className={`w-full text-start rounded-2xl border p-3.5 transition space-y-2 ${
                 active
-                  ? 'border-[#004D98] bg-[#004D98]/6 dark:bg-[#004D98]/20 ring-1 ring-[#004D98]/30'
-                  : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700'
+                  ? 'border-brand-primary bg-brand-soft'
+                  : 'border-transparent theme-subtle hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                    className={`w-5 h-5 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold ${
                       active
-                        ? 'bg-[#004D98] text-white'
+                        ? 'bg-brand-primary text-white'
                         : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                     }`}
                   >
-                    {toPersianDigits(idx + 1)}
+                    {fmtNum(idx + 1, lang)}
                   </span>
-                  <span className="text-sm font-bold text-slate-900 dark:text-white">{p.title}</span>
+                  <span className="text-sm font-bold text-slate-900 dark:text-white truncate">{p.title}</span>
                 </div>
                 {p.resultingSleep !== undefined && (
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    خواب: {toPersianDigits(fmt(p.resultingSleep))}
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+                    {isEn ? 'Sleep' : 'خواب'}: {fmtNum(fmt(p.resultingSleep), lang)}
                   </span>
                 )}
               </div>
@@ -140,9 +155,9 @@ export const ProposalPicker: React.FC<ProposalPickerProps> = ({
                       <span>{d.title}:</span>
                       {d.type === 'moved' ? (
                         <span className="inline-flex items-center gap-0.5 tabular-nums">
-                          {toPersianDigits(d.from ?? '')}
-                          <ArrowLeft className="w-3 h-3" />
-                          {toPersianDigits(d.to ?? '')}
+                          {fmtNum(d.from ?? '', lang)}
+                          {isEn ? <ArrowRight className="w-3 h-3" /> : <ArrowLeft className="w-3 h-3" />}
+                          {fmtNum(d.to ?? '', lang)}
                         </span>
                       ) : (
                         <span>{d.text}</span>
@@ -163,10 +178,10 @@ export const ProposalPicker: React.FC<ProposalPickerProps> = ({
             if (chosen.askNextDay) setAskNextDay(chosen);
             else onConfirm(chosen, false);
           }}
-          className="w-full py-3 rounded-2xl bg-gradient-to-l from-[#A50044] to-[#004D98] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition"
+          className="w-full py-3 rounded-2xl bg-brand-gradient text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition"
         >
           <CheckCircle2 className="w-4 h-4" />
-          اعمال این پیشنهاد در برنامه
+          {isEn ? 'Apply This Option' : 'اعمال این پیشنهاد در برنامه'}
         </button>
       )}
     </div>

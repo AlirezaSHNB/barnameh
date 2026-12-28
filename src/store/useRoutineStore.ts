@@ -102,6 +102,13 @@ export function useRoutineStore() {
         state.settings.themeMode === 'dark' ||
         (state.settings.themeMode === 'system' && mq.matches);
       root.classList.toggle('dark', dark);
+      // Sync browser/PWA status bar color with active theme surface
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) {
+        const bg = getComputedStyle(root).getPropertyValue('--surface-page').trim();
+        meta.setAttribute('content', bg || (dark ? '#08101E' : '#F2F7FC'));
+      }
+      document.title = lang === 'en' ? 'Barnameh — Daily Routine' : 'برنامه — روتین روزانه';
     };
     apply();
     mq.addEventListener('change', apply);
@@ -587,12 +594,26 @@ export function useRoutineStore() {
     }));
   };
 
-  const importState = (next: AppState) => {
+  const importState = (next: Partial<AppState>) => {
+    if (!next || typeof next !== 'object') {
+      throw new Error('Invalid backup object');
+    }
     setState({
       ...INITIAL_STATE,
       ...next,
       version: 2,
-      settings: { ...INITIAL_STATE.settings, ...(next.settings ?? {}) },
+      settings: {
+        ...INITIAL_STATE.settings,
+        ...(next.settings ?? {}),
+        enabledModules: {
+          ...INITIAL_STATE.settings.enabledModules,
+          ...(next.settings?.enabledModules ?? {}),
+        },
+      },
+      weeklyWorkPlans: next.weeklyWorkPlans ?? {},
+      workScheduleRanges: next.workScheduleRanges ?? [],
+      closedCycles: next.closedCycles ?? {},
+      archivedDietPlans: next.archivedDietPlans ?? [],
     });
   };
 

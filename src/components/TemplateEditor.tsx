@@ -113,7 +113,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({ store }) => {
   };
 
   return (
-    <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800 p-5 shadow-sm space-y-4">
+    <div className="theme-card p-5 shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold flex items-center gap-1.5 text-slate-900 dark:text-white">
