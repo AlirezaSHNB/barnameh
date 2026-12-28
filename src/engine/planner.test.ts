@@ -7,6 +7,7 @@ import { dosesForDate } from './supplements';
 import { parseDietImport } from './dietImport';
 import { parseProfileImport } from './profileImport';
 import { buildPlannedNotifications } from './notifications';
+import { decodeSyncCode, encodeSyncCode, mergeStates } from './sync';
 import { INITIAL_STATE } from '../data/initialData';
 
 describe('Template & rounded times', () => {
@@ -252,5 +253,66 @@ describe('Diet plan import & monthly shopping generation', () => {
     expect(enNotifs.length).toBeGreaterThan(0);
     expect(enNotifs.some((n) => /Water|Hydration/i.test(n.title))).toBe(true);
     expect(faNotifs.some((n) => /آب/.test(n.title))).toBe(true);
+  });
+
+  it('encodes/decodes sync codes with Persian text and smart-merges two devices', () => {
+    const deviceA = {
+      ...INITIAL_STATE,
+      settings: { ...INITIAL_STATE.settings, profileName: 'علیرضا' },
+      dayLogs: {
+        '2026-12-28': {
+          date: '2026-12-28',
+          completedTaskIds: ['t1'],
+          waterLiters: 1.5,
+          metroWalkFast: true,
+          exerciseDone: true,
+          bookDone: false,
+          podcastDone: false,
+          takenDoses: ['sup1:breakfast'],
+          changes: [],
+        },
+      },
+      measurements: [{ id: 'm1', dateIso: '2026-12-20', weight: 87, bmi: 27.5 }],
+    };
+    const deviceB = {
+      ...INITIAL_STATE,
+      dayLogs: {
+        '2026-12-28': {
+          date: '2026-12-28',
+          completedTaskIds: ['t2'],
+          waterLiters: 2.25,
+          metroWalkFast: true,
+          exerciseDone: false,
+          bookDone: true,
+          podcastDone: false,
+          takenDoses: ['sup2:lunch'],
+          changes: [],
+        },
+        '2026-12-29': {
+          date: '2026-12-29',
+          completedTaskIds: ['t3'],
+          waterLiters: 1.0,
+          metroWalkFast: null,
+          exerciseDone: false,
+          bookDone: false,
+          podcastDone: true,
+          takenDoses: [],
+          changes: [],
+        },
+      },
+      measurements: [{ id: 'm2', dateIso: '2026-12-28', weight: 86.2, bmi: 27.2 }],
+    };
+
+    const code = encodeSyncCode(deviceB);
+    expect(code.startsWith('BARNAMEH1:')).toBe(true);
+    const decoded = decodeSyncCode(code);
+    const merged = mergeStates(deviceA, decoded);
+
+    expect(merged.dayLogs['2026-12-28'].completedTaskIds).toEqual(['t1', 't2']);
+    expect(merged.dayLogs['2026-12-28'].waterLiters).toBe(2.25);
+    expect(merged.dayLogs['2026-12-28'].exerciseDone).toBe(true);
+    expect(merged.dayLogs['2026-12-28'].bookDone).toBe(true);
+    expect(merged.dayLogs['2026-12-29'].podcastDone).toBe(true);
+    expect(merged.measurements).toHaveLength(2);
   });
 });

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, CheckCircle2, LayoutGrid, SlidersHorizontal, Trophy, Utensils } from 'lucide-react';
+import { Calendar, CheckCircle2, HelpCircle, LayoutGrid, SlidersHorizontal, Trophy, Utensils } from 'lucide-react';
 import { useRoutineStore } from './store/useRoutineStore';
 import { getTodayIso } from './engine/jalali';
 import { t } from './i18n';
@@ -11,6 +11,7 @@ import { MoreView } from './components/MoreView';
 import { ChangeModal } from './components/ChangeModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { AppTourModal } from './components/AppTourModal';
+import { HelpGuideModal } from './components/HelpGuideModal';
 
 type NavTab = 'today' | 'calendar' | 'football' | 'week' | 'more';
 
@@ -28,6 +29,7 @@ export const App: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<string>(() => getTodayIso());
   const [changeModalOpen, setChangeModalOpen] = useState(false);
   const [changeInitialTab, setChangeInitialTab] = useState<'add' | 'remove' | 'leave'>('add');
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const lang = store.state.settings.language ?? 'fa';
   const isLtr = lang === 'en';
@@ -102,15 +104,24 @@ export const App: React.FC = () => {
           </nav>
         </div>
 
-        <button
-          onClick={() => {
-            setSelectedDate(getTodayIso());
-            setActiveTab('today');
-          }}
-          className="w-full py-2.5 rounded-2xl theme-subtle text-xs font-semibold text-slate-700 dark:text-slate-200 hover:opacity-90 transition"
-        >
-          {t(lang, 'backToToday')}
-        </button>
+        <div className="space-y-2">
+          <button
+            onClick={() => setHelpOpen(true)}
+            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition"
+          >
+            <HelpCircle className="w-4 h-4 text-brand-primary" />
+            <span>{isLtr ? 'Feature Guide' : 'راهنمای امکانات'}</span>
+          </button>
+          <button
+            onClick={() => {
+              setSelectedDate(getTodayIso());
+              setActiveTab('today');
+            }}
+            className="w-full py-2.5 rounded-2xl theme-subtle text-xs font-semibold text-slate-700 dark:text-slate-200 hover:opacity-90 transition"
+          >
+            {t(lang, 'backToToday')}
+          </button>
+        </div>
       </aside>
 
       {/* Main Workspace Container */}
@@ -133,15 +144,25 @@ export const App: React.FC = () => {
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                setSelectedDate(getTodayIso());
-                setActiveTab('today');
-              }}
-              className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-xl theme-card text-brand-primary"
-            >
-              {t(lang, 'today')}
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick={() => setHelpOpen(true)}
+                className="p-2 rounded-xl theme-card text-slate-500 hover:text-brand-primary"
+                aria-label={isLtr ? 'Help & Guide' : 'راهنما'}
+                title={isLtr ? 'Feature Guide' : 'راهنمای امکانات'}
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => {
+                  setSelectedDate(getTodayIso());
+                  setActiveTab('today');
+                }}
+                className="text-xs font-semibold px-3 py-1.5 rounded-xl theme-card text-brand-primary"
+              >
+                {t(lang, 'today')}
+              </button>
+            </div>
           </div>
         </header>
 
@@ -240,6 +261,15 @@ export const App: React.FC = () => {
       {/* 5-step Guided Tour right after onboarding (skippable) */}
       {store.state.settings.onboarded && !store.state.settings.tourDone && (
         <AppTourModal lang={lang} onDone={() => store.updateSettings({ tourDone: true })} />
+      )}
+
+      {/* In-app Help & Feature Guide */}
+      {helpOpen && (
+        <HelpGuideModal
+          lang={lang}
+          onClose={() => setHelpOpen(false)}
+          onReplayTour={() => store.updateSettings({ tourDone: false })}
+        />
       )}
     </div>
   );

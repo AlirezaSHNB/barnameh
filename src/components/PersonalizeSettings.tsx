@@ -28,6 +28,7 @@ import {
 } from '../engine/notifications';
 import { fmtNum, t } from '../i18n';
 import { TemplateEditor } from './TemplateEditor';
+import { SyncPanel } from './SyncPanel';
 
 interface PersonalizeSettingsProps {
   store: RoutineStore;
@@ -437,6 +438,9 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
           </button>
         </div>
       </div>
+
+      {/* 4.5 Zero-Server Cross-Device Sync (Sync Code + Google Drive AppData) */}
+      <SyncPanel store={store} />
 
       {/* 5. Local Notifications + Work & Leave Numbers + JSON Backup */}
       <div className="theme-card p-4 sm:p-5 space-y-4 text-xs">
