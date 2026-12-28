@@ -298,7 +298,18 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate">{isEn ? 'Schedule Style' : 'سبک نمایش روز'}</span>
+            <select
+              value={s.scheduleStyle ?? 'timed'}
+              onChange={(e) => store.updateSettings({ scheduleStyle: e.target.value as 'timed' | 'relaxed' })}
+              className="rounded-xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5 shrink-0"
+            >
+              <option value="timed">{isEn ? 'Timed (Rounded)' : 'ساعتی (رند)'}</option>
+              <option value="relaxed">{isEn ? 'Relaxed (Phases)' : 'آرام (بازه‌های روز)'}</option>
+            </select>
+          </div>
           <div className="flex items-center justify-between gap-2">
             <span className="truncate">{t(lang, 'languageLabel')}</span>
             <select

@@ -1,6 +1,7 @@
 export type CalendarMode = 'jalali-primary' | 'gregorian-primary';
 export type Language = 'fa' | 'en';
 export type ThemeMode = 'system' | 'light' | 'dark';
+export type ScheduleStyle = 'timed' | 'relaxed';
 export type ColorTheme =
   | 'ocean'
   | 'emerald'
@@ -348,6 +349,7 @@ export interface AppSettings {
   calendarMode: CalendarMode;
   themeMode: ThemeMode;
   colorTheme: ColorTheme;
+  scheduleStyle?: ScheduleStyle;
   enabledModules: EnabledModules;
   notificationsEnabled?: boolean;
   quickHabits: QuickHabitDef[];

@@ -37,14 +37,16 @@ const GUIDE_ITEMS: GuideItem[] = [
     titleFa: 'صفحه «امروز» — تایم‌لاین آرام و کارهای مهم',
     titleEn: 'Today — Calm Timeline & Key Tasks',
     pointsFa: [
-      'فقط کارهای مهم روز دایره تیک دارند تا تیک زدن خسته‌کننده نشود؛ بقیه فقط برای نظم ذهنی در تایم‌لاین نمایش داده می‌شوند.',
-      'کارت بالای صفحه کار «الان / بعدی» و درصد پیشرفت امروزت را به‌صورت زنده نشان می‌دهد.',
-      'برای ثبت آب، روی نوار آبی یا دکمه +۲۵۰ml بزن؛ برای عادت‌های سریع (ورزش، کتاب، پادکست و...) یک ضربه کافی است.',
+      'بالای برنامه روز می‌تونی با یک ضربه بین دو حالت «ساعتی» (دقیق و رند برای نظم بالا) و «آرام» (صبح، ظهر، عصر، شب — بدون استرس ساعت) جابه‌جا بشی.',
+      'فقط کارهای مهم روز دایره تیک دارند تا تیک زدن خسته‌کننده نشود؛ بقیه فقط برای نظم ذهنی نمایش داده می‌شوند.',
+      'کارت بالای صفحه کار «الان / بعدی» (به‌همراه دکمه تایمر تمرکز) و درصد پیشرفت امروزت را به‌صورت زنده نشان می‌دهد.',
+      'برای ثبت آب، روی نوار آبی یا دکمه +۲۵۰ml بزن؛ برای عادت‌های سریع و ثبت حال امروز یک ضربه کافی است.',
     ],
     pointsEn: [
+      'Switch anytime between Timed mode (rounded clocks for crisp structure) and Relaxed mode (Morning / Afternoon / Evening / Night with zero clock pressure).',
       'Only key tasks are checkable so tracking stays effortless; routine anchors appear cleanly without checkbox fatigue.',
-      'The hero card highlights your live Now / Up Next block and circular completion progress.',
-      'Tap any bar on the hydration meter or +250ml to log water, and tap Quick Habits with a single touch.',
+      'The hero card highlights your live Now / Up Next block (with a built-in Focus Timer button) and circular completion progress.',
+      'Tap any bar on the hydration meter or +250ml to log water, and log Quick Habits or your daily energy in one tap.',
     ],
   },
   {

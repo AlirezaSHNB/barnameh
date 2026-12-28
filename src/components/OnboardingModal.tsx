@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, FileUp, Sparkles, Upload } from 'lucide-react';
 import type { RoutineStore } from '../store/useRoutineStore';
-import type { ColorTheme, EnabledModules } from '../types';
+import type { ColorTheme, EnabledModules, ScheduleStyle } from '../types';
 import {
   AI_PROFILE_PROMPT,
   COLOR_THEMES,
@@ -38,6 +38,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
   const [heightCm, setHeightCm] = useState('');
   const [weightKg, setWeightKg] = useState('');
   const [theme, setTheme] = useState<ColorTheme>('ocean');
+  const [scheduleStyle, setScheduleStyle] = useState<ScheduleStyle>('timed');
   const [modules, setModules] = useState<EnabledModules>({
     work: true,
     football: false,
@@ -78,6 +79,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
       age: Number.isFinite(a) && a > 5 ? a : undefined,
       heightCm: Number.isFinite(h) && h > 80 ? h : undefined,
       colorTheme: theme,
+      scheduleStyle,
       enabledModules: modules,
     });
 
@@ -278,6 +280,46 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ store }) => {
               <span className="text-slate-500">{isEn ? 'Weight (kg)' : 'وزن فعلی (کیلو)'}</span>
               <input type="number" step="0.1" placeholder={isEn ? '70' : '۷۰'} value={weightKg} onChange={(e) => setWeightKg(e.target.value)} className="w-full rounded-xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-3 py-2" />
             </label>
+          </div>
+
+          <div className="space-y-2">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              {isEn ? 'How do you prefer to see your day?' : 'دوست داری برنامه‌ات چطوری نمایش داده بشه؟'}
+            </span>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => setScheduleStyle('timed')}
+                className={`p-3 rounded-2xl border text-start transition space-y-0.5 ${
+                  scheduleStyle === 'timed'
+                    ? 'border-brand-primary bg-brand-soft'
+                    : 'border-slate-200/80 dark:border-slate-800 theme-subtle'
+                }`}
+              >
+                <p className="font-bold text-slate-800 dark:text-white">
+                  ⏱️ {isEn ? 'Timed & Structured' : 'ساعتی و منظم'}
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  {isEn ? 'Rounded times for clear order' : 'ساعت‌های رند برای نظم بیشتر'}
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setScheduleStyle('relaxed')}
+                className={`p-3 rounded-2xl border text-start transition space-y-0.5 ${
+                  scheduleStyle === 'relaxed'
+                    ? 'border-brand-primary bg-brand-soft'
+                    : 'border-slate-200/80 dark:border-slate-800 theme-subtle'
+                }`}
+              >
+                <p className="font-bold text-slate-800 dark:text-white">
+                  🌿 {isEn ? 'Relaxed & Flexible' : 'آرام و کلی'}
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  {isEn ? 'Morning / Afternoon / Evening / Night' : 'صبح، ظهر، عصر، شب — بدون استرس ساعت'}
+                </p>
+              </button>
+            </div>
           </div>
 
           <div className="space-y-2">

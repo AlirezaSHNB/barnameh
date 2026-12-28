@@ -16,7 +16,14 @@ import type { RoutineStore } from '../store/useRoutineStore';
 import type { DayChange, FootballMatch, MealSlot, Proposal } from '../types';
 import { addDaysIso, formatDualDate } from '../engine/jalali';
 import { newChangeId, proposeForAdd, proposeForExit } from '../engine/planner';
-import { buildDaySchedule, isCheckableBlock } from '../engine/schedule';
+import {
+  buildDaySchedule,
+  buildRelaxedGroups,
+  isCheckableBlock,
+  phaseForMinute,
+  phaseMeta,
+  shouldShowClockInRelaxed,
+} from '../engine/schedule';
 import { dosesForDate } from '../engine/supplements';
 import { fmt, fmtHours, nowHHMM, toDayMin, toMin } from '../engine/time';
 import { calculateWorkCycle, loggedHours } from '../engine/workHours';
@@ -54,9 +61,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const { state } = store;
   const lang = state.settings.language ?? 'fa';
   const isEn = lang === 'en';
+  const scheduleStyle = state.settings.scheduleStyle ?? 'timed';
+  const isRelaxed = scheduleStyle === 'relaxed';
   const dual = formatDualDate(selectedDate, state.settings.calendarMode, lang);
   const schedule = buildDaySchedule(selectedDate, state);
   const { dayType, display, blocks, warnings, pendingFixtures, changes } = schedule;
+  const relaxedGroups = isRelaxed ? buildRelaxedGroups(display) : [];
 
   const dayLog = state.dayLogs[selectedDate] ?? {
     date: selectedDate,
@@ -269,7 +279,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   <div className="min-w-0">
                     <p className="text-sm font-bold truncate">{nextBlock.title}</p>
                     <p className="text-[11px] text-white/75 tabular-nums truncate">
-                      {nextBlock.timeLabel ?? fmtNum(fmt(nextBlock.start), lang)}
+                      {isRelaxed && !shouldShowClockInRelaxed(nextBlock)
+                        ? (() => {
+                            const pm = phaseMeta(phaseForMinute(nextBlock.start));
+                            return `${pm.emoji} ${isEn ? pm.labelEn : pm.labelFa}`;
+                          })()
+                        : nextBlock.timeLabel ?? fmtNum(fmt(nextBlock.start), lang)}
                     </p>
                   </div>
                   <button
@@ -563,10 +578,38 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </div>
         )}
 
-        {/* Minimal Daily Timeline */}
+        {/* Daily Timeline (Timed vs. Relaxed Mode) */}
         <div className="theme-card p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <h2 className="text-sm font-bold text-slate-800 dark:text-white">{t(lang, 'daySchedule')}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="text-sm font-bold text-slate-800 dark:text-white truncate">
+                {t(lang, 'daySchedule')}
+              </h2>
+              <div className="inline-flex rounded-xl theme-subtle p-0.5 text-[11px] font-semibold shrink-0">
+                <button
+                  type="button"
+                  onClick={() => store.updateSettings({ scheduleStyle: 'timed' })}
+                  className={`px-2.5 py-1 rounded-lg transition ${
+                    !isRelaxed
+                      ? 'bg-brand-primary text-white shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {isEn ? 'Timed' : 'ساعتی'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => store.updateSettings({ scheduleStyle: 'relaxed' })}
+                  className={`px-2.5 py-1 rounded-lg transition ${
+                    isRelaxed
+                      ? 'bg-brand-primary text-white shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {isEn ? 'Relaxed' : 'آرام'}
+                </button>
+              </div>
+            </div>
             <button
               onClick={() => onOpenChangeModal('add')}
               className="text-xs font-semibold text-brand-primary hover:underline shrink-0"
@@ -575,6 +618,85 @@ export const TodayView: React.FC<TodayViewProps> = ({
             </button>
           </div>
 
+          {isRelaxed ? (
+            <div className="space-y-4">
+              {relaxedGroups.map((group) => (
+                <div key={group.phase} className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 px-1 text-xs font-bold text-slate-500 dark:text-slate-400">
+                    <span>{group.emoji}</span>
+                    <span>{isEn ? group.labelEn : group.labelFa}</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {group.blocks.map((block) => {
+                      const isInfo = block.role === 'info';
+                      const checkable = !isInfo && isCheckableBlock(block);
+                      const done = checkable && dayLog.completedTaskIds.includes(block.id);
+                      const isFootball = block.category === 'football';
+                      const showClock = shouldShowClockInRelaxed(block);
+
+                      return (
+                        <div
+                          key={block.id}
+                          onClick={() => checkable && store.toggleTask(selectedDate, block.id)}
+                          className={`group flex items-start gap-3 px-3.5 py-2.5 rounded-2xl border transition ${
+                            isInfo
+                              ? 'border-dashed border-brand-secondary/40 bg-brand-secondary-soft cursor-default'
+                              : isFootball
+                              ? `bg-brand-secondary-soft border-brand-secondary/30 ${checkable ? 'cursor-pointer' : ''}`
+                              : done
+                              ? 'border-transparent opacity-55 cursor-pointer'
+                              : checkable
+                              ? 'theme-subtle border-transparent hover:border-slate-300/80 dark:hover:border-slate-700 cursor-pointer'
+                              : 'bg-transparent border-slate-100 dark:border-slate-800/70'
+                          }`}
+                        >
+                          <div className="pt-0.5 w-5 flex justify-center shrink-0">
+                            {checkable ? (
+                              <div
+                                className={`w-5 h-5 rounded-full flex items-center justify-center transition ${
+                                  done
+                                    ? 'bg-brand-primary text-white'
+                                    : 'border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 group-hover:border-brand-primary'
+                                }`}
+                              >
+                                {done && <Check className="w-3 h-3" />}
+                              </div>
+                            ) : (
+                              <span
+                                className={`w-2 h-2 rounded-full mt-1.5 ${CATEGORY_DOT[block.category]}`}
+                              />
+                            )}
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <p
+                                className={`text-sm font-medium break-words ${
+                                  done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'
+                                }`}
+                              >
+                                {block.title}
+                              </p>
+                              {showClock && (
+                                <span className="shrink-0 text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-lg bg-brand-soft text-brand-primary">
+                                  {fmtNum(fmt(block.start), lang)}
+                                </span>
+                              )}
+                            </div>
+                            {block.subtitle && (
+                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 break-words">
+                                {block.subtitle}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
           <div className="timeline-rail space-y-1.5">
             {display.map((block) => {
               const isInfo = block.role === 'info';
@@ -659,6 +781,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
               );
             })}
           </div>
+          )}
         </div>
       </div>
 

@@ -9,6 +9,7 @@ import { parseProfileImport } from './profileImport';
 import { buildPlannedNotifications } from './notifications';
 import { decodeSyncCode, encodeSyncCode, mergeStates } from './sync';
 import { parseQuickCommand } from './quickCommand';
+import { buildDaySchedule, buildRelaxedGroups, phaseForMinute, shouldShowClockInRelaxed } from './schedule';
 import { INITIAL_STATE } from '../data/initialData';
 
 describe('Template & rounded times', () => {
@@ -333,5 +334,24 @@ describe('Diet plan import & monthly shopping generation', () => {
     expect(en?.end).toBe('20:30');
     expect(en?.title).toBe('gym');
     expect(en?.mealsCompatible).toBe(false);
+  });
+
+  it('groups Relaxed mode into calm day phases, hides micro-filler, and keeps fixed events timed', () => {
+    expect(phaseForMinute(7 * 60 + 30)).toBe('morning');
+    expect(phaseForMinute(13 * 60 + 30)).toBe('afternoon');
+    expect(phaseForMinute(19 * 60)).toBe('evening');
+    expect(phaseForMinute(22 * 60 + 30)).toBe('night');
+    expect(phaseForMinute(25 * 60)).toBe('night'); // 01:00 next morning stays in Night
+
+    const sched = buildDaySchedule('2026-12-28', INITIAL_STATE);
+    const groups = buildRelaxedGroups(sched.display);
+    expect(groups.length).toBeGreaterThanOrEqual(3);
+    const allBlocks = groups.flatMap((g) => g.blocks);
+    // Micro-filler roles like commute/shower/wake are hidden in Relaxed mode
+    expect(allBlocks.some((b) => b.role === 'commute' || b.role === 'shower')).toBe(false);
+    // Core meaningful items remain visible without forcing clock badges
+    const mealOrWalk = allBlocks.find((b) => b.role === 'walk' || b.role === 'breakfast');
+    expect(mealOrWalk).toBeDefined();
+    if (mealOrWalk) expect(shouldShowClockInRelaxed(mealOrWalk)).toBe(false);
   });
 });

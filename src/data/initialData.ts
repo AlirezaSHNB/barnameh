@@ -60,6 +60,7 @@ export const INITIAL_STATE: AppState = {
     calendarMode: 'jalali-primary',
     themeMode: 'system',
     colorTheme: 'ocean',
+    scheduleStyle: 'timed',
     enabledModules: {
       work: true,
       football: false,
