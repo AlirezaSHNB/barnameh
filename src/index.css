@@ -4,90 +4,283 @@
   --font-sans: "Vazirmatn", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+/* ==========================================================================
+   Distinct Visual Themes — each theme defines palette, surface tint,
+   card radius, elevation, border feel, and hero card personality.
+   ========================================================================== */
+
 :root,
 [data-theme="ocean"] {
   --brand-primary: #1D4ED8;
-  --brand-primary-dark: #1E40AF;
+  --brand-primary-dark: #1E3A8A;
   --brand-secondary: #0284C7;
   --brand-secondary-dark: #0369A1;
+  --surface-page: #F2F7FC;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #EBF3FB;
+  --border-card: rgba(29, 78, 216, 0.10);
+  --card-radius: 1.5rem;
+  --card-shadow: 0 2px 14px -4px rgba(29, 78, 216, 0.08);
+  --hero-bg:
+    radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.34), transparent 52%),
+    radial-gradient(circle at 88% 82%, rgba(30, 58, 138, 0.45), transparent 58%),
+    linear-gradient(135deg, #1E3A8A, #1D4ED8 55%, #0284C7);
+}
+.dark[data-theme="ocean"],
+.dark:root {
+  --surface-page: #08101E;
+  --surface-card: #0F1A2E;
+  --surface-subtle: #15233D;
+  --border-card: rgba(56, 189, 248, 0.13);
+  --card-shadow: 0 6px 24px -8px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="emerald"] {
   --brand-primary: #047857;
-  --brand-primary-dark: #065F46;
+  --brand-primary-dark: #064E3B;
   --brand-secondary: #0D9488;
   --brand-secondary-dark: #0F766E;
+  --surface-page: #F2F9F6;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #E6F4EE;
+  --border-card: rgba(4, 120, 87, 0.11);
+  --card-radius: 1.35rem;
+  --card-shadow: 0 2px 12px -4px rgba(4, 120, 87, 0.08);
+  --hero-bg:
+    radial-gradient(circle at 85% 15%, rgba(45, 212, 191, 0.28), transparent 50%),
+    linear-gradient(145deg, #064E3B, #047857 52%, #0D9488);
+}
+.dark[data-theme="emerald"] {
+  --surface-page: #071411;
+  --surface-card: #0D201B;
+  --surface-subtle: #132C25;
+  --border-card: rgba(52, 211, 153, 0.13);
+  --card-shadow: 0 6px 24px -8px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="blaugrana"] {
   --brand-primary: #004D98;
-  --brand-primary-dark: #00356B;
+  --brand-primary-dark: #002E5D;
   --brand-secondary: #A50044;
-  --brand-secondary-dark: #7E0034;
+  --brand-secondary-dark: #7A0032;
+  --surface-page: #F4F5FA;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #ECEFF8;
+  --border-card: rgba(0, 77, 152, 0.12);
+  --card-radius: 1.15rem;
+  --card-shadow: 0 4px 16px -6px rgba(0, 77, 152, 0.12);
+  --hero-bg:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.04) 0 18px, transparent 18px 36px),
+    linear-gradient(135deg, #002E5D 0%, #004D98 48%, #A50044 100%);
+}
+.dark[data-theme="blaugrana"] {
+  --surface-page: #0A0E1B;
+  --surface-card: #12192D;
+  --surface-subtle: #19223B;
+  --border-card: rgba(165, 0, 68, 0.24);
+  --card-shadow: 0 6px 26px -8px rgba(0, 0, 0, 0.6);
 }
 
 [data-theme="violet"] {
   --brand-primary: #6D28D9;
-  --brand-primary-dark: #5B21B6;
+  --brand-primary-dark: #4C1D95;
   --brand-secondary: #C026D3;
   --brand-secondary-dark: #A21CAF;
+  --surface-page: #F7F4FD;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #EFE9FA;
+  --border-card: rgba(109, 40, 217, 0.12);
+  --card-radius: 1.65rem;
+  --card-shadow: 0 4px 20px -6px rgba(109, 40, 217, 0.12);
+  --hero-bg:
+    radial-gradient(circle at 20% 20%, rgba(232, 121, 249, 0.34), transparent 50%),
+    radial-gradient(circle at 85% 80%, rgba(76, 29, 149, 0.5), transparent 55%),
+    linear-gradient(135deg, #4C1D95, #6D28D9 52%, #A21CAF);
+}
+.dark[data-theme="violet"] {
+  --surface-page: #0E0A1C;
+  --surface-card: #17112B;
+  --surface-subtle: #21193B;
+  --border-card: rgba(192, 132, 252, 0.16);
+  --card-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.6);
 }
 
 [data-theme="rose"] {
   --brand-primary: #BE123C;
-  --brand-primary-dark: #9F1239;
+  --brand-primary-dark: #881337;
   --brand-secondary: #F43F5E;
   --brand-secondary-dark: #E11D48;
+  --surface-page: #FDF5F7;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #FCEBEF;
+  --border-card: rgba(190, 18, 60, 0.11);
+  --card-radius: 1.65rem;
+  --card-shadow: 0 4px 18px -6px rgba(190, 18, 60, 0.10);
+  --hero-bg:
+    radial-gradient(circle at 80% 20%, rgba(253, 164, 175, 0.32), transparent 50%),
+    linear-gradient(135deg, #881337, #BE123C 55%, #F43F5E);
+}
+.dark[data-theme="rose"] {
+  --surface-page: #170A0F;
+  --surface-card: #231118;
+  --surface-subtle: #2F1720;
+  --border-card: rgba(251, 113, 133, 0.16);
+  --card-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.6);
 }
 
 [data-theme="teal"] {
   --brand-primary: #0F766E;
-  --brand-primary-dark: #115E59;
+  --brand-primary-dark: #134E4A;
   --brand-secondary: #0891B2;
   --brand-secondary-dark: #0E7490;
+  --surface-page: #F1FAFA;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #E3F4F4;
+  --border-card: rgba(15, 118, 110, 0.11);
+  --card-radius: 1.25rem;
+  --card-shadow: 0 2px 14px -4px rgba(15, 118, 110, 0.08);
+  --hero-bg:
+    radial-gradient(circle at 15% 85%, rgba(34, 211, 238, 0.28), transparent 52%),
+    linear-gradient(135deg, #134E4A, #0F766E 50%, #0891B2);
+}
+.dark[data-theme="teal"] {
+  --surface-page: #071416;
+  --surface-card: #0D2023;
+  --surface-subtle: #132C30;
+  --border-card: rgba(45, 212, 191, 0.15);
+  --card-shadow: 0 6px 24px -8px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="amber"] {
   --brand-primary: #B45309;
-  --brand-primary-dark: #92400E;
+  --brand-primary-dark: #78350F;
   --brand-secondary: #EA580C;
   --brand-secondary-dark: #C2410C;
+  --surface-page: #FBF7F0;
+  --surface-card: #FFFDF9;
+  --surface-subtle: #F6ECE0;
+  --border-card: rgba(180, 83, 9, 0.13);
+  --card-radius: 1.25rem;
+  --card-shadow: 0 3px 14px -5px rgba(146, 64, 14, 0.10);
+  --hero-bg:
+    radial-gradient(circle at 82% 22%, rgba(251, 191, 36, 0.30), transparent 52%),
+    linear-gradient(135deg, #78350F, #B45309 55%, #EA580C);
+}
+.dark[data-theme="amber"] {
+  --surface-page: #15100A;
+  --surface-card: #211910;
+  --surface-subtle: #2C2216;
+  --border-card: rgba(251, 191, 36, 0.16);
+  --card-shadow: 0 8px 26px -8px rgba(0, 0, 0, 0.6);
 }
 
 [data-theme="indigo"] {
   --brand-primary: #4338CA;
-  --brand-primary-dark: #3730A3;
+  --brand-primary-dark: #312E81;
   --brand-secondary: #6366F1;
   --brand-secondary-dark: #4F46E5;
+  --surface-page: #F3F4FB;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #E8EAF8;
+  --border-card: rgba(67, 56, 202, 0.12);
+  --card-radius: 1rem;
+  --card-shadow: 0 2px 10px -4px rgba(49, 46, 129, 0.10);
+  --hero-bg:
+    radial-gradient(circle at 90% 10%, rgba(129, 140, 248, 0.34), transparent 52%),
+    linear-gradient(145deg, #1E1B4B, #312E81 48%, #4338CA);
+}
+.dark[data-theme="indigo"] {
+  --surface-page: #090B1A;
+  --surface-card: #12152C;
+  --surface-subtle: #1A1F3D;
+  --border-card: rgba(129, 140, 248, 0.18);
+  --card-shadow: 0 6px 24px -8px rgba(0, 0, 0, 0.6);
 }
 
 [data-theme="forest"] {
   --brand-primary: #15803D;
-  --brand-primary-dark: #166534;
+  --brand-primary-dark: #14532D;
   --brand-secondary: #4D7C0F;
   --brand-secondary-dark: #3F6212;
+  --surface-page: #F4F7F2;
+  --surface-card: #FCFDFB;
+  --surface-subtle: #E8F0E4;
+  --border-card: rgba(21, 128, 61, 0.12);
+  --card-radius: 1.4rem;
+  --card-shadow: 0 2px 12px -4px rgba(20, 83, 45, 0.08);
+  --hero-bg:
+    radial-gradient(circle at 18% 82%, rgba(163, 230, 53, 0.22), transparent 52%),
+    linear-gradient(135deg, #14532D, #15803D 55%, #4D7C0F);
+}
+.dark[data-theme="forest"] {
+  --surface-page: #0A130D;
+  --surface-card: #111F16;
+  --surface-subtle: #192B1F;
+  --border-card: rgba(74, 222, 128, 0.14);
+  --card-shadow: 0 6px 24px -8px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="slate"] {
-  --brand-primary: #334155;
-  --brand-primary-dark: #1E293B;
+  --brand-primary: #1E293B;
+  --brand-primary-dark: #0F172A;
   --brand-secondary: #475569;
   --brand-secondary-dark: #334155;
+  --surface-page: #F6F7F8;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #ECEFF2;
+  --border-card: rgba(15, 23, 42, 0.10);
+  --card-radius: 0.85rem;
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --hero-bg: linear-gradient(135deg, #0F172A, #1E293B 60%, #334155);
+}
+.dark[data-theme="slate"] {
+  --brand-primary: #64748B;
+  --brand-primary-dark: #334155;
+  --brand-secondary: #94A3B8;
+  --brand-secondary-dark: #475569;
+  --surface-page: #0B0D10;
+  --surface-card: #13161B;
+  --surface-subtle: #1C2128;
+  --border-card: rgba(148, 163, 184, 0.14);
+  --card-shadow: 0 4px 18px -6px rgba(0, 0, 0, 0.65);
 }
 
+/* Brand & Surface Utility Classes */
 .bg-brand-primary { background-color: var(--brand-primary); }
 .bg-brand-secondary { background-color: var(--brand-secondary); }
 .text-brand-primary { color: var(--brand-primary); }
 .text-brand-secondary { color: var(--brand-secondary); }
+.border-brand-primary { border-color: var(--brand-primary); }
+
+.bg-brand-soft {
+  background-color: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+}
+.bg-brand-secondary-soft {
+  background-color: color-mix(in srgb, var(--brand-secondary) 12%, transparent);
+}
+
 .bg-brand-gradient {
   background-image: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
 }
 
+.theme-page {
+  background-color: var(--surface-page);
+}
+
+.theme-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+
+.theme-subtle {
+  background-color: var(--surface-subtle);
+}
+
 .hero-card-mesh {
-  background-image:
-    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--brand-secondary) 24%, transparent), transparent 55%),
-    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--brand-primary) 28%, transparent), transparent 60%),
-    linear-gradient(135deg, var(--brand-primary-dark), var(--brand-primary));
+  background-image: var(--hero-bg);
+  border-radius: var(--card-radius);
 }
 
 .timeline-rail {
@@ -103,7 +296,7 @@
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--brand-primary) 30%, transparent),
-    rgba(148, 163, 184, 0.2)
+    rgba(148, 163, 184, 0.18)
   );
   border-radius: 9999px;
 }
@@ -112,6 +305,12 @@
   html {
     font-family: "Vazirmatn", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: var(--surface-page);
+    overflow-x: hidden;
   }
 
   ::-webkit-scrollbar {

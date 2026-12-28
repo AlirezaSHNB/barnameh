@@ -26,7 +26,7 @@ import {
   sendTestNotification,
   syncLocalNotifications,
 } from '../engine/notifications';
-import { t } from '../i18n';
+import { fmtNum, t } from '../i18n';
 import { TemplateEditor } from './TemplateEditor';
 
 interface PersonalizeSettingsProps {
@@ -34,14 +34,14 @@ interface PersonalizeSettingsProps {
   selectedDate: string;
 }
 
-const MODULE_ITEMS: { key: keyof EnabledModules; label: string; desc: string }[] = [
-  { key: 'work', label: 'کار و مرخصی', desc: 'ساعت کار ماهانه، ورود و خروج، مرخصی ۲۰ ساعته' },
-  { key: 'football', label: 'فوتبال', desc: 'برنامه بازی‌ها و تنظیم خودکار شب بازی' },
-  { key: 'diet', label: 'رژیم و وعده‌ها', desc: 'برنامه غذایی، چیدن هفته و آرشیو رژیم‌ها' },
-  { key: 'supplements', label: 'مکمل‌ها', desc: 'یادآوری مصرف مکمل‌ها و موجودی' },
-  { key: 'shopping', label: 'خرید', desc: 'لیست خرید خوراکی ماهانه و غیرخوراکی' },
-  { key: 'health', label: 'سلامت و وزن', desc: 'نمودار وزن، اندازه‌ها و پیگیری عادت‌ها' },
-  { key: 'reports', label: 'گزارش و PDF', desc: 'گزارش‌گیری و خروجی PDF دوره‌ای' },
+const MODULE_ITEMS: { key: keyof EnabledModules; labelFa: string; labelEn: string; descFa: string; descEn: string }[] = [
+  { key: 'work', labelFa: 'کار و مرخصی', labelEn: 'Work & Leave', descFa: 'ساعت کار ماهانه، ورود و خروج و مرخصی', descEn: 'Monthly hours, check-in/out & leave' },
+  { key: 'football', labelFa: 'فوتبال', labelEn: 'Football', descFa: 'برنامه بازی‌ها و تنظیم خودکار شب بازی', descEn: 'Fixtures & smart match-night rebalance' },
+  { key: 'diet', labelFa: 'رژیم و وعده‌ها', labelEn: 'Diet & Meals', descFa: 'برنامه غذایی، چیدن هفته و آرشیو رژیم‌ها', descEn: 'Meal options, weekly planner & archive' },
+  { key: 'supplements', labelFa: 'مکمل‌ها', labelEn: 'Supplements', descFa: 'یادآوری مصرف مکمل‌ها و موجودی', descEn: 'Dose reminders & stock tracking' },
+  { key: 'shopping', labelFa: 'خرید', labelEn: 'Shopping', descFa: 'لیست خرید خوراکی ماهانه و غیرخوراکی', descEn: 'Monthly groceries & personal shopping' },
+  { key: 'health', labelFa: 'سلامت و وزن', labelEn: 'Health & Weight', descFa: 'نمودار وزن، اندازه‌ها و عادت‌ها', descEn: 'Weight chart, adherence & habits' },
+  { key: 'reports', labelFa: 'گزارش و PDF', labelEn: 'Reports & PDF', descFa: 'گزارش‌گیری و خروجی PDF دوره‌ای', descEn: 'Periodic reports & PDF exports' },
 ];
 
 export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
@@ -50,6 +50,8 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
 }) => {
   const { state } = store;
   const s = state.settings;
+  const lang = s.language ?? 'fa';
+  const isEn = lang === 'en';
 
   // Quick habit adder
   const [habitEmoji, setHabitEmoji] = useState('🧘');
@@ -223,54 +225,72 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
         )}
       </div>
 
-      {/* 2. Color Theme & Appearance */}
-      <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800 p-5 shadow-sm space-y-4">
+      {/* 2. Theme & Appearance */}
+      <div className="theme-card p-4 sm:p-5 space-y-4">
         <h3 className="text-sm font-bold flex items-center gap-1.5">
-          <Palette className="w-4 h-4 text-brand-primary" />
-          ظاهر، تم رنگی و نام پروفایل
+          <Palette className="w-4 h-4 text-brand-primary shrink-0" />
+          <span>{t(lang, 'themeSectionTitle')}</span>
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <label className="space-y-1">
-            <span className="text-slate-500">نام کاربر</span>
+            <span className="text-slate-500">{t(lang, 'profileNameLabel')}</span>
             <input
               type="text"
               value={s.profileName}
               onChange={(e) => store.updateSettings({ profileName: e.target.value })}
-              className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2"
+              className="w-full rounded-xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-3 py-2"
             />
           </label>
           <label className="space-y-1">
-            <span className="text-slate-500">شعار / زیرعنوان</span>
+            <span className="text-slate-500">{t(lang, 'taglineLabel')}</span>
             <input
               type="text"
               value={s.tagline}
               onChange={(e) => store.updateSettings({ tagline: e.target.value })}
-              className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2"
+              className="w-full rounded-xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-3 py-2"
             />
           </label>
         </div>
 
         <div className="space-y-2">
-          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">انتخاب تم رنگی:</span>
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            {t(lang, 'chooseTheme')}
+          </span>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {COLOR_THEMES.map((t) => {
-              const active = s.colorTheme === t.id;
+            {COLOR_THEMES.map((th) => {
+              const active = s.colorTheme === th.id;
               return (
                 <button
-                  key={t.id}
-                  onClick={() => store.updateSettings({ colorTheme: t.id })}
-                  className={`flex items-center gap-2 p-2.5 rounded-2xl border text-xs font-semibold transition ${
+                  key={th.id}
+                  onClick={() => store.updateSettings({ colorTheme: th.id })}
+                  className={`min-w-0 flex items-center gap-2.5 p-2.5 border text-start transition ${
                     active
-                      ? 'border-slate-900 dark:border-white bg-slate-100 dark:bg-slate-800'
-                      : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300'
+                      ? 'border-brand-primary bg-brand-soft shadow-xs'
+                      : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
+                  style={{ borderRadius: th.radius }}
                 >
                   <span
-                    className="w-5 h-5 rounded-full shrink-0"
-                    style={{ background: `linear-gradient(135deg, ${t.primary}, ${t.secondary})` }}
-                  />
-                  <span className="truncate">{t.label}</span>
+                    className="w-8 h-8 shrink-0 flex items-center justify-center border border-black/5 shadow-xs"
+                    style={{
+                      backgroundColor: th.surface,
+                      borderRadius: `calc(${th.radius} - 4px)`,
+                    }}
+                  >
+                    <span
+                      className="w-4 h-4 rounded-full"
+                      style={{ background: `linear-gradient(135deg, ${th.primary}, ${th.secondary})` }}
+                    />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold truncate text-slate-800 dark:text-slate-100">
+                      {isEn ? th.labelEn : th.label}
+                    </p>
+                    <p className="text-[10px] text-slate-400 truncate">
+                      {isEn ? th.vibeEn : th.vibeFa}
+                    </p>
+                  </div>
                 </button>
               );
             })}
@@ -279,39 +299,39 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center justify-between gap-2">
-            <span>{t(s.language, 'languageLabel')}</span>
+            <span className="truncate">{t(lang, 'languageLabel')}</span>
             <select
-              value={s.language ?? 'fa'}
+              value={lang}
               onChange={(e) => store.updateSettings({ language: e.target.value as 'fa' | 'en' })}
-              className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5"
+              className="rounded-xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5 shrink-0"
             >
               <option value="fa">فارسی (RTL)</option>
               <option value="en">English (LTR)</option>
             </select>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span>حالت روشن / تیره</span>
+            <span className="truncate">{t(lang, 'themeModeLabel')}</span>
             <select
               value={s.themeMode}
               onChange={(e) => store.updateSettings({ themeMode: e.target.value as 'system' | 'light' | 'dark' })}
-              className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5"
+              className="rounded-xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5 shrink-0"
             >
-              <option value="system">خودکار با دستگاه</option>
-              <option value="light">روشن</option>
-              <option value="dark">تیره</option>
+              <option value="system">{t(lang, 'systemMode')}</option>
+              <option value="light">{t(lang, 'lightMode')}</option>
+              <option value="dark">{t(lang, 'darkMode')}</option>
             </select>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span>تقویم اصلی / فرعی</span>
+            <span className="truncate">{t(lang, 'calendarModeLabel')}</span>
             <select
               value={s.calendarMode}
               onChange={(e) =>
                 store.updateSettings({ calendarMode: e.target.value as 'jalali-primary' | 'gregorian-primary' })
               }
-              className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5"
+              className="rounded-xl theme-subtle border border-slate-200/70 dark:border-slate-700 px-2.5 py-1.5 shrink-0"
             >
-              <option value="jalali-primary">شمسی اصلی / میلادی فرعی</option>
-              <option value="gregorian-primary">میلادی اصلی / شمسی فرعی</option>
+              <option value="jalali-primary">{t(lang, 'jalaliGregorian')}</option>
+              <option value="gregorian-primary">{t(lang, 'gregorianJalali')}</option>
             </select>
           </div>
         </div>
@@ -321,14 +341,12 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
       <TemplateEditor store={store} />
 
       {/* 3. Modular Feature Toggles */}
-      <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800 p-5 shadow-sm space-y-3">
+      <div className="theme-card p-4 sm:p-5 space-y-3">
         <h3 className="text-sm font-bold flex items-center gap-1.5">
-          <Sliders className="w-4 h-4 text-brand-primary" />
-          انتخاب بخش‌های فعال اپ
+          <Sliders className="w-4 h-4 text-brand-primary shrink-0" />
+          <span>{t(lang, 'modulesTitle')}</span>
         </h3>
-        <p className="text-xs text-slate-400">
-          هر بخشی را که نیاز نداری خاموش کن تا اپ دقیقاً متناسب با سبک زندگی خودت خلوت شود:
-        </p>
+        <p className="text-xs text-slate-400">{t(lang, 'modulesDesc')}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {MODULE_ITEMS.map((m) => {
             const on = s.enabledModules[m.key];
@@ -336,22 +354,26 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
               <button
                 key={m.key}
                 onClick={() => store.toggleModule(m.key)}
-                className={`flex items-center justify-between gap-2 p-3 rounded-2xl border text-right transition ${
+                className={`min-w-0 flex items-center justify-between gap-2 p-3 rounded-2xl border text-start transition ${
                   on
-                    ? 'border-[#004D98]/40 bg-[#004D98]/5 dark:bg-[#004D98]/15'
+                    ? 'border-brand-primary/35 bg-brand-soft'
                     : 'border-slate-200/70 dark:border-slate-800 opacity-60'
                 }`}
               >
-                <div>
-                  <p className="text-xs font-bold text-slate-800 dark:text-white">{m.label}</p>
-                  <p className="text-[11px] text-slate-500">{m.desc}</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-800 dark:text-white truncate">
+                    {isEn ? m.labelEn : m.labelFa}
+                  </p>
+                  <p className="text-[11px] text-slate-500 truncate">
+                    {isEn ? m.descEn : m.descFa}
+                  </p>
                 </div>
                 <span
                   className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
                     on ? 'bg-brand-primary text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                   }`}
                 >
-                  {on ? 'فعال' : 'خاموش'}
+                  {on ? t(lang, 'active') : t(lang, 'inactive')}
                 </span>
               </button>
             );
@@ -417,16 +439,16 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
       </div>
 
       {/* 5. Local Notifications + Work & Leave Numbers + JSON Backup */}
-      <div className="rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800 p-5 shadow-sm space-y-4 text-xs">
+      <div className="theme-card p-4 sm:p-5 space-y-4 text-xs">
         <div className="space-y-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <p className="font-bold flex items-center gap-1.5">
-                <Bell className="w-4 h-4 text-brand-primary" />
-                یادآورها و نوتیفیکیشن محلی (بدون سرور)
+                <Bell className="w-4 h-4 text-brand-primary shrink-0" />
+                <span className="truncate">{t(lang, 'notificationsTitle')}</span>
               </p>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                میان‌وعده‌ها، آب، مکمل‌ها، پیاده‌روی، روتین خواب و ۱۵ دقیقه قبل فوتبال ({toPersianDigits(plannedNotifCount)} یادآور در صف ۴۸ ساعت آینده)
+                {fmtNum(plannedNotifCount, lang)} {t(lang, 'plannedNotifs')}
               </p>
             </div>
             <button
@@ -441,31 +463,35 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
                   : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
               }`}
             >
-              {s.notificationsEnabled !== false ? 'فعال' : 'خاموش'}
+              {s.notificationsEnabled !== false ? t(lang, 'active') : t(lang, 'inactive')}
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={async () => {
-                const msg = await sendTestNotification();
+                const msg = await sendTestNotification(lang);
                 setNotifMsg(msg);
               }}
-              className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700"
+              className="px-3.5 py-2 rounded-xl theme-subtle font-semibold hover:opacity-85"
             >
-              ارسال نوتیفیکیشن تست
+              {t(lang, 'testNotification')}
             </button>
             <button
               onClick={async () => {
                 const res = await syncLocalNotifications(state);
                 setNotifMsg(
                   res.native
-                    ? `${toPersianDigits(res.scheduled)} یادآور روی گوشی زمان‌بندی شد.`
-                    : `در نسخه اندروید (APK)، ${toPersianDigits(plannedNotifCount)} یادآور به‌صورت دقیق زمان‌بندی می‌شوند.`
+                    ? isEn
+                      ? `${res.scheduled} reminders synced on your phone.`
+                      : `${fmtNum(res.scheduled, lang)} یادآور روی گوشی زمان‌بندی شد.`
+                    : isEn
+                    ? `${plannedNotifCount} reminders will schedule automatically on the Android APK.`
+                    : `در نسخه اندروید (APK)، ${fmtNum(plannedNotifCount, lang)} یادآور به‌صورت دقیق زمان‌بندی می‌شوند.`
                 );
               }}
               className="px-3.5 py-2 rounded-xl bg-brand-primary text-white font-semibold"
             >
-              همگام‌سازی یادآورها
+              {isEn ? 'Sync Reminders' : 'همگام‌سازی یادآورها'}
             </button>
           </div>
           {notifMsg && <p className="text-emerald-600 dark:text-emerald-400">{notifMsg}</p>}
@@ -546,7 +572,7 @@ export const PersonalizeSettings: React.FC<PersonalizeSettingsProps> = ({
             onClick={() => store.updateSettings({ tourDone: false })}
             className="w-full py-2 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800/60"
           >
-            مشاهده مجدد تور راهنمای اپ
+            {t(lang, 'viewTourAgain')}
           </button>
         </div>
       </div>

@@ -2,16 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeftRight, Calendar as CalIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { RoutineStore } from '../store/useRoutineStore';
 import {
+  EN_WEEKDAYS_SHORT,
   formatDualDate,
   getPersianWeekdayIndex,
   monthCursorFor,
   monthDays,
   PERSIAN_WEEKDAYS_SHORT,
   shiftMonthCursor,
-  toPersianDigits,
 } from '../engine/jalali';
 import { buildDaySchedule, isCheckableBlock } from '../engine/schedule';
 import { getDayType } from '../engine/template';
+import { fmtNum, t } from '../i18n';
 
 interface CalendarViewProps {
   store: RoutineStore;
@@ -27,6 +28,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onJumpToTodayView,
 }) => {
   const { state } = store;
+  const lang = state.settings.language ?? 'fa';
+  const isEn = lang === 'en';
   const mode = state.settings.calendarMode;
   const [cursor, setCursor] = useState(() => monthCursorFor(selectedDate, mode));
 
@@ -34,36 +37,37 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     setCursor(monthCursorFor(selectedDate, mode));
   }, [mode]);
 
-  const { title: monthTitle, days: daysIso } = monthDays(cursor, mode);
+  const { title: monthTitle, days: daysIso } = monthDays(cursor, mode, lang);
   const firstWeekdayOffset = daysIso.length > 0 ? getPersianWeekdayIndex(daysIso[0]) : 0;
+  const weekdaysShort = isEn ? EN_WEEKDAYS_SHORT : PERSIAN_WEEKDAYS_SHORT;
 
   const selectedDetail = buildDaySchedule(selectedDate, state);
-  const selectedDual = formatDualDate(selectedDate, mode);
+  const selectedDual = formatDualDate(selectedDate, mode, lang);
   const selectedHoliday = state.holidays.find((h) => h.date === selectedDate);
   const selectedMeal = state.mealPlans[selectedDate];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pb-28 lg:pb-10 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-5 pb-28 lg:pb-10 items-start">
       {/* Month Calendar Card */}
-      <div className="lg:col-span-8 rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800/80 p-4 sm:p-5 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
+      <div className="lg:col-span-8 theme-card p-3.5 sm:p-5 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => setCursor((c) => shiftMonthCursor(c, -1))}
               className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
-              aria-label="ماه قبل"
+              aria-label={t(lang, 'prev')}
             >
-              <ChevronRight className="w-5 h-5" />
+              {isEn ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
-            <h2 className="text-base font-bold text-slate-900 dark:text-white min-w-[120px] text-center">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white min-w-[100px] text-center">
               {monthTitle}
             </h2>
             <button
               onClick={() => setCursor((c) => shiftMonthCursor(c, 1))}
               className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
-              aria-label="ماه بعد"
+              aria-label={t(lang, 'next')}
             >
-              <ChevronLeft className="w-5 h-5" />
+              {isEn ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
             </button>
           </div>
 
@@ -73,29 +77,29 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 calendarMode: mode === 'jalali-primary' ? 'gregorian-primary' : 'jalali-primary',
               })
             }
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl theme-subtle text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:opacity-85 shrink-0"
           >
-            <ArrowLeftRight className="w-3.5 h-3.5 text-[#004D98]" />
-            <span>{mode === 'jalali-primary' ? 'شمسی / میلادی' : 'میلادی / شمسی'}</span>
+            <ArrowLeftRight className="w-3.5 h-3.5 text-brand-primary shrink-0" />
+            <span>{mode === 'jalali-primary' ? t(lang, 'jalaliGregorian') : t(lang, 'gregorianJalali')}</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-400 mb-2">
-          {PERSIAN_WEEKDAYS_SHORT.map((w, i) => (
-            <div key={w} className={i === 6 ? 'text-[#A50044]' : ''}>
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] font-semibold text-slate-400 mb-1.5">
+          {weekdaysShort.map((w, i) => (
+            <div key={w} className={i === 6 ? 'text-brand-secondary' : ''}>
               {w}
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5">
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {Array.from({ length: firstWeekdayOffset }).map((_, idx) => (
             <div key={`empty-${idx}`} />
           ))}
 
           {daysIso.map((iso) => {
             const dType = getDayType(iso, state);
-            const dual = formatDualDate(iso, mode);
+            const dual = formatDualDate(iso, mode, lang);
             const hasFootball =
               state.settings.enabledModules.football &&
               state.footballMatches.some((m) => m.date === iso);
@@ -125,26 +129,25 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               <button
                 key={iso}
                 onClick={() => onSelectDate(iso)}
-                className={`relative flex flex-col items-center justify-between py-2 px-1 min-h-[70px] sm:min-h-[80px] rounded-2xl border text-center transition ${
+                className={`relative min-w-0 overflow-hidden flex flex-col items-center justify-between py-1.5 px-0.5 min-h-[64px] sm:min-h-[76px] rounded-2xl border text-center transition ${
                   isSelected
                     ? 'bg-brand-primary text-white border-transparent shadow-sm'
                     : isHoliday
-                    ? 'bg-[#A50044]/6 dark:bg-[#A50044]/15 border-[#A50044]/20 text-slate-900 dark:text-slate-100'
-                    : 'bg-slate-50/70 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:border-slate-400/50'
+                    ? 'bg-brand-secondary-soft border-brand-secondary/20 text-slate-900 dark:text-slate-100'
+                    : 'theme-subtle border-transparent text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
-                {/* Primary date on top, secondary cleanly below it */}
-                <div className="flex flex-col items-center">
+                <div className="flex flex-col items-center w-full">
                   <span
-                    className={`text-sm font-bold leading-tight ${
-                      isSelected ? 'text-white' : isHoliday ? 'text-[#A50044] dark:text-rose-300' : ''
+                    className={`text-xs sm:text-sm font-bold leading-tight ${
+                      isSelected ? 'text-white' : isHoliday ? 'text-brand-secondary' : ''
                     }`}
                   >
                     {dual.primaryDayNum}
                   </span>
                   <span
                     dir="ltr"
-                    className={`text-[9px] leading-tight mt-0.5 whitespace-nowrap ${
+                    className={`text-[8px] sm:text-[9px] leading-tight mt-0.5 truncate max-w-full ${
                       isSelected ? 'text-white/75' : 'text-slate-400'
                     }`}
                   >
@@ -152,23 +155,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   </span>
                 </div>
 
-                {/* Clean centered indicators row */}
-                <div className="flex items-center justify-center gap-1 mt-1 h-3">
-                  {hasFootball && (
-                    <span className="text-[10px] leading-none" title="فوتبال">
-                      ⚽
-                    </span>
-                  )}
-                  {hasLeave && <span className="w-1.5 h-1.5 rounded-full bg-purple-500" title="مرخصی" />}
-                  {missingMeal && !isSelected && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" title="وعده انتخاب نشده" />
-                  )}
+                <div className="flex items-center justify-center gap-0.5 mt-1 h-2.5">
+                  {hasFootball && <span className="text-[9px] leading-none">⚽</span>}
+                  {hasLeave && <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />}
+                  {missingMeal && !isSelected && <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />}
                 </div>
 
-                {/* Slim progress strip */}
                 <div
-                  className={`h-1 w-4/5 rounded-full mt-1 overflow-hidden ${
-                    isSelected ? 'bg-white/25' : 'bg-slate-200/70 dark:bg-slate-800'
+                  className={`h-1 w-3/4 rounded-full mt-0.5 overflow-hidden ${
+                    isSelected ? 'bg-white/25' : 'bg-slate-200/80 dark:bg-slate-800'
                   }`}
                 >
                   {pct > 0 && (
@@ -183,22 +178,28 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
-          <span className="flex items-center gap-1">⚽ فوتبال</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+          {state.settings.enabledModules.football && (
+            <span className="flex items-center gap-1">⚽ {t(lang, 'navFootball')}</span>
+          )}
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-[#A50044]" /> تعطیل رسمی / جمعه
+            <span className="w-2 h-2 rounded-full bg-brand-secondary" /> {t(lang, 'holiday')}
           </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-purple-500" /> مرخصی
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-amber-400" /> وعده انتخاب‌نشده
-          </span>
+          {state.settings.enabledModules.work && (
+            <span className="flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-purple-500" /> {t(lang, 'leave')}
+            </span>
+          )}
+          {state.settings.enabledModules.diet && (
+            <span className="flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-amber-400" /> {t(lang, 'missingMeal')}
+            </span>
+          )}
         </div>
       </div>
 
       {/* Selected Day Detail Card */}
-      <div className="lg:col-span-4 rounded-3xl bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800/80 p-5 shadow-sm space-y-4">
+      <div className="lg:col-span-4 theme-card p-4 sm:p-5 space-y-3.5 min-w-0">
         <div>
           <p className="text-xs text-slate-400">{selectedDual.weekday}</p>
           <h3 className="text-lg font-bold text-slate-900 dark:text-white">{selectedDual.primary}</h3>
@@ -206,8 +207,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         </div>
 
         {selectedHoliday && (
-          <div className="rounded-2xl bg-[#A50044]/10 text-[#A50044] dark:text-rose-200 px-3 py-2 text-xs font-medium">
-            تعطیل: {selectedHoliday.title}
+          <div className="rounded-2xl bg-brand-secondary-soft text-brand-secondary px-3 py-2 text-xs font-medium">
+            {selectedHoliday.title}
           </div>
         )}
 
@@ -216,13 +217,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             {selectedDetail.fixtures.map((m) => (
               <div
                 key={m.id}
-                className="flex items-center justify-between rounded-2xl bg-gradient-to-l from-[#A50044]/10 to-[#004D98]/10 px-3 py-2 text-xs"
+                className="flex items-center justify-between gap-2 rounded-2xl bg-brand-secondary-soft px-3 py-2 text-xs"
               >
-                <span className="font-semibold text-slate-800 dark:text-white">
+                <span className="font-semibold text-slate-800 dark:text-white truncate">
                   ⚽ {m.home} {m.away ? `- ${m.away}` : ''}
                 </span>
-                <span className="font-bold text-[#A50044] dark:text-rose-300">
-                  {m.timeConfirmed ? toPersianDigits(m.time) : 'TBD'}
+                <span className="font-bold text-brand-secondary shrink-0">
+                  {m.timeConfirmed ? fmtNum(m.time, lang) : 'TBD'}
                 </span>
               </div>
             ))}
@@ -230,23 +231,25 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         )}
 
         <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          {state.settings.enabledModules.diet && (
+            <p>
+              {t(lang, 'lunchLabel')}:{' '}
+              <strong className="text-slate-900 dark:text-white">
+                {selectedMeal?.lunchNote || t(lang, 'notSelected')}
+              </strong>
+            </p>
+          )}
           <p>
-            ناهار:{' '}
+            {t(lang, 'dayTasksCount')}:{' '}
             <strong className="text-slate-900 dark:text-white">
-              {selectedMeal?.lunchNote || 'انتخاب نشده'}
-            </strong>
-          </p>
-          <p>
-            تعداد کارهای روز:{' '}
-            <strong className="text-slate-900 dark:text-white">
-              {toPersianDigits(selectedDetail.blocks.length)} مورد
+              {fmtNum(selectedDetail.blocks.length, lang)} {t(lang, 'itemsUnit')}
             </strong>
           </p>
           {selectedDetail.changes.length > 0 && (
             <p>
-              تغییرات اعمال‌شده:{' '}
-              <strong className="text-[#004D98] dark:text-blue-300">
-                {toPersianDigits(selectedDetail.changes.length)} مورد
+              {t(lang, 'appliedChanges')}:{' '}
+              <strong className="text-brand-primary">
+                {fmtNum(selectedDetail.changes.length, lang)} {t(lang, 'itemsUnit')}
               </strong>
             </p>
           )}
@@ -254,10 +257,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
         <button
           onClick={() => onJumpToTodayView(selectedDate)}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-[#004D98] text-white text-xs font-bold hover:bg-[#00356B] transition"
+          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-brand-primary text-white text-xs font-bold hover:opacity-90 transition"
         >
           <CalIcon className="w-4 h-4" />
-          باز کردن برنامه کامل این روز
+          {t(lang, 'openDayPlan')}
         </button>
       </div>
     </div>

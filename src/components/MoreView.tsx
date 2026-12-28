@@ -273,12 +273,12 @@ export const MoreView: React.FC<MoreViewProps> = ({ store, selectedDate }) => {
               onClick={() => setSubTab(t.id as MoreTab)}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold shrink-0 transition ${
                 subTab === t.id
-                  ? 'bg-[#004D98] text-white shadow-xs'
-                  : 'bg-white dark:bg-[#121C2E] border border-slate-200/70 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                  ? 'bg-brand-primary text-white shadow-xs'
+                  : 'theme-card text-slate-600 dark:text-slate-300'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
-              {t.label}
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span>{t.label}</span>
             </button>
           );
         })}

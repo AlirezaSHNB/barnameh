@@ -18,17 +18,29 @@ export interface ImportedProfile {
   customTemplates?: CustomProfileTemplates;
 }
 
-export const COLOR_THEMES: { id: ColorTheme; label: string; primary: string; secondary: string }[] = [
-  { id: 'ocean', label: 'آبی اقیانوسی', primary: '#1D4ED8', secondary: '#0284C7' },
-  { id: 'emerald', label: 'یشمی سلامت', primary: '#047857', secondary: '#0D9488' },
-  { id: 'blaugrana', label: 'سرمه‌ای و اناری', primary: '#004D98', secondary: '#A50044' },
-  { id: 'violet', label: 'بنفش آرام', primary: '#6D28D9', secondary: '#C026D3' },
-  { id: 'rose', label: 'رز و مرجانی', primary: '#BE123C', secondary: '#F43F5E' },
-  { id: 'teal', label: 'فیروزه‌ای', primary: '#0F766E', secondary: '#0891B2' },
-  { id: 'amber', label: 'کهربایی گرم', primary: '#B45309', secondary: '#EA580C' },
-  { id: 'indigo', label: 'نیلی شب', primary: '#4338CA', secondary: '#6366F1' },
-  { id: 'forest', label: 'سبز جنگلی', primary: '#15803D', secondary: '#4D7C0F' },
-  { id: 'slate', label: 'ذغالی مینیمال', primary: '#334155', secondary: '#475569' },
+export interface ThemeMeta {
+  id: ColorTheme;
+  label: string;
+  labelEn: string;
+  vibeFa: string;
+  vibeEn: string;
+  primary: string;
+  secondary: string;
+  surface: string;
+  radius: string;
+}
+
+export const COLOR_THEMES: ThemeMeta[] = [
+  { id: 'ocean', label: 'اقیانوسی آرام', labelEn: 'Calm Ocean', vibeFa: 'گرد و نرم', vibeEn: 'Soft Rounded', primary: '#1D4ED8', secondary: '#0284C7', surface: '#F2F7FC', radius: '16px' },
+  { id: 'emerald', label: 'یشمی سلامت', labelEn: 'Wellness Emerald', vibeFa: 'تازه و متعادل', vibeEn: 'Fresh Balanced', primary: '#047857', secondary: '#0D9488', surface: '#F2F9F6', radius: '14px' },
+  { id: 'blaugrana', label: 'سرمه‌ای و اناری', labelEn: 'Blaugrana Club', vibeFa: 'ورزشی و راه‌راه', vibeEn: 'Sport Stripes', primary: '#004D98', secondary: '#A50044', surface: '#F4F5FA', radius: '12px' },
+  { id: 'violet', label: 'بنفش شیشه‌ای', labelEn: 'Velvet Violet', vibeFa: 'گرد و لطیف', vibeEn: 'Plush Curves', primary: '#6D28D9', secondary: '#C026D3', surface: '#F7F4FD', radius: '18px' },
+  { id: 'rose', label: 'رز و مرجانی', labelEn: 'Rose Quartz', vibeFa: 'نرم و گرم', vibeEn: 'Warm & Soft', primary: '#BE123C', secondary: '#F43F5E', surface: '#FDF5F7', radius: '18px' },
+  { id: 'teal', label: 'فیروزه‌ای مدرن', labelEn: 'Modern Teal', vibeFa: 'شفاف و تمیز', vibeEn: 'Crisp & Clean', primary: '#0F766E', secondary: '#0891B2', surface: '#F1FAFA', radius: '13px' },
+  { id: 'amber', label: 'کهربایی کاغذی', labelEn: 'Warm Paper', vibeFa: 'کرمی و دنج', vibeEn: 'Cozy Cream', primary: '#B45309', secondary: '#EA580C', surface: '#FBF7F0', radius: '13px' },
+  { id: 'indigo', label: 'نیلی شب', labelEn: 'Midnight Indigo', vibeFa: 'تراش‌خورده', vibeEn: 'Sharp Editorial', primary: '#4338CA', secondary: '#6366F1', surface: '#F3F4FB', radius: '10px' },
+  { id: 'forest', label: 'جنگل ارگانیک', labelEn: 'Organic Forest', vibeFa: 'طبیعی و آرام', vibeEn: 'Botanical Calm', primary: '#15803D', secondary: '#4D7C0F', surface: '#F4F7F2', radius: '15px' },
+  { id: 'slate', label: 'مینیمال ذغالی', labelEn: 'Minimal Mono', vibeFa: 'معماری و تخت', vibeEn: 'Flat Architectural', primary: '#1E293B', secondary: '#475569', surface: '#F6F7F8', radius: '8px' },
 ];
 
 export const AI_PROFILE_PROMPT = `من می‌خواهم اپ «برنامه» (Barnameh) را دقیقاً برای سبک زندگی خودم شخصی‌سازی کنم.

@@ -1,4 +1,4 @@
-import type { CalendarMode } from '../types';
+import type { CalendarMode, Language } from '../types';
 
 export const JALALI_MONTHS = [
   'فروردین',
@@ -160,7 +160,34 @@ export function getTodayIso(): string {
   return toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
 }
 
-export function formatDualDate(iso: string, mode: CalendarMode): {
+export const EN_WEEKDAYS = [
+  'Saturday',
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+];
+
+export const EN_WEEKDAYS_SHORT = ['Sa', 'Su', 'Mo', 'Tu', 'We', 'Th', 'Fr'];
+
+export const JALALI_MONTHS_EN = [
+  'Farvardin',
+  'Ordibehesht',
+  'Khordad',
+  'Tir',
+  'Mordad',
+  'Shahrivar',
+  'Mehr',
+  'Aban',
+  'Azar',
+  'Dey',
+  'Bahman',
+  'Esfand',
+];
+
+export function formatDualDate(iso: string, mode: CalendarMode, lang: Language = 'fa'): {
   primary: string;
   secondary: string;
   weekday: string;
@@ -169,9 +196,13 @@ export function formatDualDate(iso: string, mode: CalendarMode): {
 } {
   const { gy, gm, gd } = parseIsoDate(iso);
   const { jy, jm, jd } = gregorianToJalali(gy, gm, gd);
-  const weekday = PERSIAN_WEEKDAYS[getPersianWeekdayIndex(iso)];
+  const wIdx = getPersianWeekdayIndex(iso);
+  const weekday = lang === 'en' ? EN_WEEKDAYS[wIdx] : PERSIAN_WEEKDAYS[wIdx];
 
-  const jalaliFull = `${toPersianDigits(jd)} ${JALALI_MONTHS[jm - 1]} ${toPersianDigits(jy)}`;
+  const jalaliFull =
+    lang === 'en'
+      ? `${jd} ${JALALI_MONTHS_EN[jm - 1]} ${jy}`
+      : `${toPersianDigits(jd)} ${JALALI_MONTHS[jm - 1]} ${toPersianDigits(jy)}`;
   const gregorianFull = `${GREGORIAN_MONTHS_SHORT[gm - 1]} ${gd}, ${gy}`;
 
   if (mode === 'jalali-primary') {
@@ -179,7 +210,7 @@ export function formatDualDate(iso: string, mode: CalendarMode): {
       primary: jalaliFull,
       secondary: gregorianFull,
       weekday,
-      primaryDayNum: toPersianDigits(jd),
+      primaryDayNum: lang === 'en' ? String(jd) : toPersianDigits(jd),
       secondaryDayNum: `${gd} ${GREGORIAN_MONTHS_SHORT[gm - 1]}`,
     };
   }
@@ -188,7 +219,10 @@ export function formatDualDate(iso: string, mode: CalendarMode): {
     secondary: jalaliFull,
     weekday,
     primaryDayNum: String(gd),
-    secondaryDayNum: `${toPersianDigits(jd)} ${JALALI_MONTHS[jm - 1].slice(0, 3)}`,
+    secondaryDayNum:
+      lang === 'en'
+        ? `${jd} ${JALALI_MONTHS_EN[jm - 1].slice(0, 3)}`
+        : `${toPersianDigits(jd)} ${JALALI_MONTHS[jm - 1].slice(0, 3)}`,
   };
 }
 
@@ -229,12 +263,18 @@ export function shiftMonthCursor(c: MonthCursor, delta: number): MonthCursor {
   return { y, m };
 }
 
-export function monthDays(c: MonthCursor, mode: CalendarMode): { title: string; days: string[] } {
+export function monthDays(c: MonthCursor, mode: CalendarMode, lang: Language = 'fa'): { title: string; days: string[] } {
   const days: string[] = [];
   if (mode === 'jalali-primary') {
     const len = jalaliMonthLength(c.y, c.m);
     for (let d = 1; d <= len; d++) days.push(jalaliToIso(c.y, c.m, d));
-    return { title: `${JALALI_MONTHS[c.m - 1]} ${toPersianDigits(c.y)}`, days };
+    return {
+      title:
+        lang === 'en'
+          ? `${JALALI_MONTHS_EN[c.m - 1]} ${c.y}`
+          : `${JALALI_MONTHS[c.m - 1]} ${toPersianDigits(c.y)}`,
+      days,
+    };
   }
   const len = new Date(Date.UTC(c.y, c.m, 0)).getUTCDate();
   for (let d = 1; d <= len; d++) days.push(toIsoDate(c.y, c.m, d));

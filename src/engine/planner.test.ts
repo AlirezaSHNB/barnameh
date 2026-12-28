@@ -6,6 +6,7 @@ import { materialize, proposeForAdd, proposeForExit, proposeForRemove } from './
 import { dosesForDate } from './supplements';
 import { parseDietImport } from './dietImport';
 import { parseProfileImport } from './profileImport';
+import { buildPlannedNotifications } from './notifications';
 import { INITIAL_STATE } from '../data/initialData';
 
 describe('Template & rounded times', () => {
@@ -235,5 +236,21 @@ describe('Diet plan import & monthly shopping generation', () => {
     });
     expect(c26.range.startIso).toBe(jalaliToIso(1405, 9, 26));
     expect(c26.range.endIso).toBe(jalaliToIso(1405, 10, 25));
+  });
+
+  it('builds accurate bilingual notifications for FA and EN', () => {
+    const earlyMorning = new Date(2026, 11, 28, 6, 0, 0);
+    const faNotifs = buildPlannedNotifications(
+      { ...INITIAL_STATE, settings: { ...INITIAL_STATE.settings, language: 'fa' } },
+      earlyMorning
+    );
+    const enNotifs = buildPlannedNotifications(
+      { ...INITIAL_STATE, settings: { ...INITIAL_STATE.settings, language: 'en' } },
+      earlyMorning
+    );
+    expect(faNotifs.length).toBeGreaterThan(0);
+    expect(enNotifs.length).toBeGreaterThan(0);
+    expect(enNotifs.some((n) => /Water|Hydration/i.test(n.title))).toBe(true);
+    expect(faNotifs.some((n) => /آب/.test(n.title))).toBe(true);
   });
 });
